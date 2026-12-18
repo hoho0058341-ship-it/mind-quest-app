@@ -1,0 +1,6 @@
+{
+  "name": "ميزان العقل - لعبة اختبار ذكاء",
+  "description": "لعبة اختبار ذكاء عربية تفاعلية تقيس الأنماط البصرية والتسلسلات العددية والمنطق والتفكير المكاني مع تفسير فوري لكل سؤال.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
