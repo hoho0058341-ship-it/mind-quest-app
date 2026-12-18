@@ -67,7 +67,7 @@ export function TitleScreen({
       <section className="relative w-full border-b border-white/10">
         <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
           <img
-            src="/src/assets/images/title_studio_bg_1797628915346.jpg"
+            src={`${import.meta.env.BASE_URL}src/assets/images/title_studio_bg_1797628915346.jpg`}
             alt=""
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-left opacity-15 mix-blend-luminosity"
