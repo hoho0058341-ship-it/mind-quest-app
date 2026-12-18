@@ -1,0 +1,35 @@
+{
+  "id": "/mind-quest-app/",
+  "name": "ميزان العقل",
+  "short_name": "ميزان العقل",
+  "description": "منصة ذكاء وألغاز عربية تقيس المنطق والسرعة والذاكرة والمعرفة العامة مع تحديات يومية ولعبة من أنا؟ وتقرير قدرات ذكي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/mind-quest-app/",
+  "scope": "/mind-quest-app/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070B14",
+  "theme_color": "#070B14",
+  "categories": ["games", "education"],
+  "icons": [
+    {
+      "src": "/mind-quest-app/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/mind-quest-app/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/mind-quest-app/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
