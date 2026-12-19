@@ -33,6 +33,7 @@ interface SettingsModalProps {
   customQuestionsCount: number;
   usedQuestionsCount: number;
   userName: string;
+  onSaveUserName: (name: string) => boolean;
   asPage?: boolean;
   onToggleMute: () => void;
   onToggleCoach: () => void;
@@ -53,6 +54,7 @@ export function SettingsModal({
   customQuestionsCount,
   usedQuestionsCount,
   userName,
+  onSaveUserName,
   asPage = false,
   onToggleMute,
   onToggleCoach,
@@ -71,6 +73,7 @@ export function SettingsModal({
     error: null,
   });
   const [backupFeedback, setBackupFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [nameFeedback, setNameFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => subscribeVoiceStatus(setVoiceStatus), []);
@@ -89,6 +92,16 @@ export function SettingsModal({
   }, []);
 
   const hasArabicVoice = voices.some((v) => v.isArabic);
+
+  const handleSaveUserName = () => {
+    const saved = onSaveUserName(userName);
+    setNameFeedback({
+      ok: saved,
+      text: saved
+        ? 'تم حفظ الاسم ✅'
+        : 'تعذر حفظ الاسم على هذا الجهاز. تحقق من إعدادات التخزين في المتصفح.',
+    });
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -300,6 +313,20 @@ export function SettingsModal({
                 </>
               )}
             </button>
+            <button
+              type="button"
+              data-test-browser-voice="true"
+              onClick={() =>
+                speakArabic(
+                  'يا هلا بك في ميزان العقل! هذا اختبار لصوت المتصفح العربي.',
+                  { ...voiceSettings, engine: 'browser' },
+                  { force: true },
+                )
+              }
+              className="w-full min-h-[40px] px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-[#CBD5E1] cursor-pointer"
+            >
+              تجربة صوت المتصفح (ar-SA)
+            </button>
           </div>
         ) : (
           <div className="space-y-2.5">
@@ -338,11 +365,12 @@ export function SettingsModal({
               </button>
             </div>
 
-            {!hasArabicVoice && (
-              <div className="rounded-lg bg-[#2563EB]/12 border border-[#60A5FA]/30 px-3 py-2 text-xs text-[#BFDBFE] leading-relaxed">
-                لا يتوفر حالياً صوت عربي سعودي مثبّت في هذا المتصفح، ننصحك باختيار «صوت سعودي طبيعي» في الأعلى لنطق سعودي أصيل وواضح.
-              </div>
-            )}
+          </div>
+        )}
+
+        {!hasArabicVoice && (
+          <div className="rounded-lg bg-[#2563EB]/12 border border-[#60A5FA]/30 px-3 py-2 text-xs text-[#BFDBFE] leading-relaxed">
+            لا يتوفر صوت عربي في هذا المتصفح؛ عند تجربة صوت المتصفح قد يستخدم المتصفح صوتاً افتراضياً. للحصول على صوت عربي واضح، اختر «صوت سعودي طبيعي».
           </div>
         )}
 
@@ -371,17 +399,41 @@ export function SettingsModal({
 
       {/* LocalStorage Summary + JSON Backup */}
       <div className="glass-subtle rounded-xl p-4 space-y-3">
-        <label className="block space-y-1.5">
-          <span className="text-sm font-semibold text-white">اسم اللاعب</span>
-          <input
-            type="text"
-            maxLength={40}
-            value={userName}
-            onChange={(event) => onChangeUserName(event.target.value)}
-            placeholder="اكتب اسمك ليظهر في الرئيسية"
-            className="w-full min-h-[42px] px-3 rounded-xl bg-[#0F172A] border border-white/12 text-sm text-white placeholder:text-[#64748B]"
-          />
-        </label>
+        <div className="space-y-1.5">
+          <label htmlFor="player-name" className="block text-sm font-semibold text-white">
+            اسم اللاعب
+          </label>
+          <span className="flex flex-col sm:flex-row gap-2">
+            <input
+              id="player-name"
+              type="text"
+              maxLength={40}
+              value={userName}
+              onChange={(event) => {
+                onChangeUserName(event.target.value);
+                setNameFeedback(null);
+              }}
+              onBlur={handleSaveUserName}
+              placeholder="اكتب اسمك ليظهر في الرئيسية"
+              className="flex-1 min-w-0 min-h-[42px] px-3 rounded-xl bg-[#0F172A] border border-white/12 text-sm text-white placeholder:text-[#64748B]"
+            />
+            <button
+              type="button"
+              onClick={handleSaveUserName}
+              className="min-h-[42px] px-4 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#2563EB] text-sm font-bold text-white cursor-pointer"
+            >
+              حفظ الاسم
+            </button>
+          </span>
+        </div>
+        <div className="text-xs text-[#CBD5E1]" aria-live="polite">
+          الاسم الحالي: <span className="font-bold text-white">{userName.trim() || 'غير محدد'}</span>
+          {nameFeedback && (
+            <span className={`mr-2 ${nameFeedback.ok ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}`}>
+              {nameFeedback.text}
+            </span>
+          )}
+        </div>
         <div>
           <div className="text-sm font-bold text-white">النسخ الاحتياطي والاستمرارية</div>
           <div className="mt-1 text-xs text-[#CBD5E1] tabular-nums leading-relaxed">

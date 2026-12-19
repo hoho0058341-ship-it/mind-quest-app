@@ -19,7 +19,7 @@ export function BottomNav({ active, onSelect }: BottomNavProps) {
   return (
     <nav
       aria-label="التنقل الرئيسي"
-      className="fixed bottom-0 inset-x-0 z-40 border-t border-white/10 bg-[#090E1C]/88 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
+      className="fixed bottom-0 inset-x-0 z-40 border-t border-white/10 bg-[#090E1C]/65 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
     >
       <div className="max-w-3xl mx-auto grid grid-cols-5">
         {NAV_ITEMS.map((item) => {
@@ -33,7 +33,9 @@ export function BottomNav({ active, onSelect }: BottomNavProps) {
               aria-current={isActive ? 'page' : undefined}
               onClick={() => onSelect(item.id)}
               className={`relative min-h-[62px] px-1 py-2 flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${
-                isActive ? 'text-white' : 'text-[#94A3B8] hover:text-[#E2E8F0]'
+                isActive
+                  ? 'text-white bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.16),transparent_72%)]'
+                  : 'text-[#94A3B8] hover:text-[#E2E8F0]'
               }`}
             >
               {isActive && (

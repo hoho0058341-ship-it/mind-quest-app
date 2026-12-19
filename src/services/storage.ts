@@ -5,6 +5,7 @@ import type { SuiteStats } from '../game/suite';
 
 export const USED_QUESTIONS_STORAGE_KEY = 'mizan_al_aql_used_questions_v1';
 export const PROGRESS_STORAGE_KEY = 'mizan_al_aql_progress_v1';
+export const PLAYER_NAME_STORAGE_KEY = 'mizan_al_aql_user_name_v1';
 export const QUESTION_USAGE_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export interface DailyQuestionUsage {
@@ -35,6 +36,19 @@ export interface PersistedProgress {
 
 function getStorage(): Storage | null {
   return typeof window === 'undefined' ? null : window.localStorage;
+}
+
+export function loadPlayerName(): string {
+  try {
+    return getStorage()?.getItem(PLAYER_NAME_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function savePlayerName(name: string): void {
+  const storage = getStorage();
+  if (storage) storage.setItem(PLAYER_NAME_STORAGE_KEY, name.trim().slice(0, 40));
 }
 
 function parseUsage(raw: string | null, now: number): DailyQuestionUsage {
