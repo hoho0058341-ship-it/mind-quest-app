@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ميزان العقل</string>
+    <string name="title_activity_main">ميزان العقل</string>
+    <string name="package_name">com.mindquest.app</string>
+    <string name="custom_url_scheme">com.mindquest.app</string>
+</resources>
