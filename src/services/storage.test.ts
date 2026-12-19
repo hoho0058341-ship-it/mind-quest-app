@@ -3,8 +3,11 @@ import test from 'node:test';
 import {
   getDailyQuestionUsageRemainingMs,
   loadDailyQuestionUsage,
+  loadPlayerName,
+  PLAYER_NAME_STORAGE_KEY,
   QUESTION_USAGE_WINDOW_MS,
   resetDailyQuestionUsage,
+  savePlayerName,
   saveDailyQuestionUsage,
   USED_QUESTIONS_STORAGE_KEY,
 } from './storage.ts';
@@ -60,6 +63,17 @@ test('resetting daily usage clears IDs and starts a fresh window', () => {
       JSON.parse(window.localStorage.getItem(USED_QUESTIONS_STORAGE_KEY) ?? 'null').startedAt,
       usage.startedAt,
     );
+  } finally {
+    restoreWindow();
+  }
+});
+
+test('player name persists in local storage and is restored on reload', () => {
+  const restoreWindow = installMemoryStorage();
+  try {
+    savePlayerName(`  ${'A'.repeat(45)}  `);
+    assert.equal(window.localStorage.getItem(PLAYER_NAME_STORAGE_KEY), 'A'.repeat(40));
+    assert.equal(loadPlayerName(), 'A'.repeat(40));
   } finally {
     restoreWindow();
   }

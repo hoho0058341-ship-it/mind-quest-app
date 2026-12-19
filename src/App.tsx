@@ -69,7 +69,9 @@ import type {
 import {
   getDailyQuestionUsageRemainingMs,
   loadDailyQuestionUsage,
+  loadPlayerName,
   resetDailyQuestionUsage,
+  savePlayerName,
   saveDailyQuestionUsage,
   saveProgressSnapshot,
 } from './services/storage';
@@ -91,7 +93,6 @@ const OPTION_LETTERS = ['أ', 'ب', 'ج', 'د'];
 const VOICE_STORAGE_KEY = 'mizan_al_aql_voice_v1';
 const COACH_STORAGE_KEY = 'mizan_al_aql_coach_v1';
 const MUTED_STORAGE_KEY = 'mizan_al_aql_muted_v1';
-const USER_NAME_STORAGE_KEY = 'mizan_al_aql_user_name_v1';
 const DAILY_USAGE_SAVE_ERROR =
   'تعذر حفظ سجل الأسئلة على هذا الجهاز. صدّر نسخة احتياطية وتحقق من مساحة التخزين.';
 const DAILY_USAGE_RESET_ERROR = 'تعذر حفظ إعادة تعيين سجل الأسئلة على هذا الجهاز.';
@@ -128,14 +129,6 @@ function loadBool(key: string, fallback: boolean): boolean {
     return raw === 'true';
   } catch {
     return fallback;
-  }
-}
-
-function loadUserName(): string {
-  try {
-    return window.localStorage.getItem(USER_NAME_STORAGE_KEY) ?? '';
-  } catch {
-    return '';
   }
 }
 
@@ -190,7 +183,7 @@ export default function App() {
   const [usageRemainingMs, setUsageRemainingMs] = useState(
     () => getDailyQuestionUsageRemainingMs(),
   );
-  const [userName, setUserName] = useState(() => loadUserName());
+  const [userName, setUserName] = useState(() => loadPlayerName());
   const [persistenceNotice, setPersistenceNotice] = useState<string | null>(null);
 
   const [showShop, setShowShop] = useState(false);
@@ -334,7 +327,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(USER_NAME_STORAGE_KEY, userName.trim().slice(0, 40));
+      savePlayerName(userName);
     } catch {
       // ignore
     }
@@ -1194,6 +1187,16 @@ export default function App() {
         onToggleCoach={() => setCoachEnabled((prev) => !prev)}
         onChangeVoiceSettings={setVoiceSettings}
         onChangeUserName={setUserName}
+        onSaveUserName={(name) => {
+          const normalizedName = name.trim().slice(0, 40);
+          try {
+            savePlayerName(normalizedName);
+            setUserName(normalizedName);
+            return true;
+          } catch {
+            return false;
+          }
+        }}
         onExportBackup={handleExportBackup}
         onImportBackup={handleImportBackup}
         onResetProgress={handleClearAll}

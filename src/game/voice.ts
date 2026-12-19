@@ -204,7 +204,6 @@ function playBrowserArabic(
     }
     if (chosen) {
       utterance.voice = chosen;
-      utterance.lang = chosen.lang || 'ar-SA';
     }
 
     utterance.onstart = () => emitStatus({ state: 'playing', activeText: text, error: null });
@@ -268,7 +267,7 @@ async function playSaudiServerTTS(
       emitStatus({
         state: 'error',
         activeText: text,
-        error: 'اضغط على زر الاستماع لتشغيل الصوت السعودي.',
+        error: 'اضغط على زر تجربة الصوت لتشغيل الصوت السعودي.',
       });
       return false;
     }
