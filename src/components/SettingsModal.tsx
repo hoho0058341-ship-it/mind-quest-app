@@ -32,10 +32,12 @@ interface SettingsModalProps {
   suiteStats: SuiteStats;
   customQuestionsCount: number;
   usedQuestionsCount: number;
+  userName: string;
   asPage?: boolean;
   onToggleMute: () => void;
   onToggleCoach: () => void;
   onChangeVoiceSettings: (next: VoiceSettings) => void;
+  onChangeUserName: (name: string) => void;
   onExportBackup: () => void;
   onImportBackup: (rawJson: string) => { ok: boolean; message: string };
   onResetProgress: () => void;
@@ -50,10 +52,12 @@ export function SettingsModal({
   suiteStats,
   customQuestionsCount,
   usedQuestionsCount,
+  userName,
   asPage = false,
   onToggleMute,
   onToggleCoach,
   onChangeVoiceSettings,
+  onChangeUserName,
   onExportBackup,
   onImportBackup,
   onResetProgress,
@@ -367,6 +371,17 @@ export function SettingsModal({
 
       {/* LocalStorage Summary + JSON Backup */}
       <div className="glass-subtle rounded-xl p-4 space-y-3">
+        <label className="block space-y-1.5">
+          <span className="text-sm font-semibold text-white">اسم اللاعب</span>
+          <input
+            type="text"
+            maxLength={40}
+            value={userName}
+            onChange={(event) => onChangeUserName(event.target.value)}
+            placeholder="اكتب اسمك ليظهر في الرئيسية"
+            className="w-full min-h-[42px] px-3 rounded-xl bg-[#0F172A] border border-white/12 text-sm text-white placeholder:text-[#64748B]"
+          />
+        </label>
         <div>
           <div className="text-sm font-bold text-white">النسخ الاحتياطي والاستمرارية</div>
           <div className="mt-1 text-xs text-[#CBD5E1] tabular-nums leading-relaxed">

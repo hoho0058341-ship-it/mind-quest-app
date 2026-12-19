@@ -42,14 +42,20 @@ interface RapidQuestion {
   explanation: string;
 }
 
-function buildRapidPool(extraQuestions: LibraryQuestion[] = []): RapidQuestion[] {
-  const iq = QUESTION_BANK.filter((q) => q.category === 'numbers' || q.category === 'logic').map(
+function buildRapidPool(
+  extraQuestions: LibraryQuestion[] = [],
+  excludedIds: readonly string[] = [],
+): RapidQuestion[] {
+  const excluded = new Set(excludedIds);
+  const iq = QUESTION_BANK.filter(
+    (q) => (q.category === 'numbers' || q.category === 'logic') && !excluded.has(q.id),
+  ).map(
     (q) => ({
       id: q.id,
       prompt:
         q.category === 'numbers'
           ? `${q.prompt} (${q.sequence.join(' ، ')})`
-          : q.clueLines
+          : q.category === 'logic' && q.clueLines
             ? `${q.prompt} — ${q.clueLines.join(' ')}`
             : q.prompt,
       options: q.options,
@@ -57,14 +63,14 @@ function buildRapidPool(extraQuestions: LibraryQuestion[] = []): RapidQuestion[]
       explanation: q.explanation,
     }),
   );
-  const pr = PRACTICAL_THEORETICAL_BANK.map((q) => ({
+  const pr = PRACTICAL_THEORETICAL_BANK.filter((q) => !excluded.has(q.id)).map((q) => ({
     id: q.id,
     prompt: q.prompt,
     options: [...q.options],
     correctIndex: q.correctIndex,
     explanation: q.explanation,
   }));
-  const lib = extraQuestions.map((q) => ({
+  const lib = extraQuestions.filter((q) => !excluded.has(q.id)).map((q) => ({
     id: q.id,
     prompt: q.prompt,
     options: [...q.options],
@@ -79,6 +85,10 @@ interface ChallengeHubProps {
   suiteStats: SuiteStats;
   voiceSettings: VoiceSettings;
   allQuestions?: LibraryQuestion[];
+  usedIds: string[];
+  resetCountdown: string;
+  onMarkQuestionsUsed: (ids: string[]) => void;
+  onResetQuestionUsage: () => void;
   onHome: () => void;
   onConfetti: () => void;
   onConsumeExtraLife: () => boolean;
@@ -93,6 +103,10 @@ export function ChallengeHub({
   suiteStats,
   voiceSettings,
   allQuestions = [],
+  usedIds,
+  resetCountdown,
+  onMarkQuestionsUsed,
+  onResetQuestionUsage,
   onHome,
   onConfetti,
   onConsumeExtraLife,
@@ -106,7 +120,9 @@ export function ChallengeHub({
 
   const [countdown, setCountdown] = useState(() => getNextDailyCountdown());
   const [mode, setMode] = useState<ChallengeMode>('hub');
-  const [dailyItems] = useState<DailyChallengeItem[]>(() => buildDailyChallenge(todayKey));
+  const [dailyItems, setDailyItems] = useState<DailyChallengeItem[]>(() =>
+    buildDailyChallenge(todayKey, usedIds),
+  );
   const [dailyIndex, setDailyIndex] = useState(0);
   const [dailyScore, setDailyScore] = useState(0);
   const [dailyCorrect, setDailyCorrect] = useState(0);
@@ -190,7 +206,8 @@ export function ChallengeHub({
     });
   };
 
-  const startDaily = () => {
+  const startDaily = (ignoreUsed = false) => {
+    setDailyItems(buildDailyChallenge(todayKey, ignoreUsed ? [] : usedIds));
     setMode('daily');
     setDailyIndex(0);
     setDailyScore(0);
@@ -201,8 +218,8 @@ export function ChallengeHub({
     soundEngine.playClick();
   };
 
-  const startSurvival = () => {
-    setRapidPool(buildRapidPool(allQuestions));
+  const startSurvival = (ignoreUsed = false) => {
+    setRapidPool(buildRapidPool(allQuestions, ignoreUsed ? [] : usedIds));
     setRapidIdx(0);
     setLives(3);
     setExtraLifeUsedThisRun(false);
@@ -216,8 +233,8 @@ export function ChallengeHub({
     soundEngine.playClick();
   };
 
-  const startBlitz = () => {
-    setRapidPool(buildRapidPool(allQuestions));
+  const startBlitz = (ignoreUsed = false) => {
+    setRapidPool(buildRapidPool(allQuestions, ignoreUsed ? [] : usedIds));
     setRapidIdx(0);
     setBlitzSeconds(60);
     setBlitzCombo(0);
@@ -231,8 +248,8 @@ export function ChallengeHub({
     soundEngine.playClick();
   };
 
-  const startTen = () => {
-    setRapidPool(buildRapidPool(allQuestions).slice(0, 10));
+  const startTen = (ignoreUsed = false) => {
+    setRapidPool(buildRapidPool(allQuestions, ignoreUsed ? [] : usedIds).slice(0, 10));
     setRapidIdx(0);
     setRapidScore(0);
     setRapidSolved(0);
@@ -284,7 +301,10 @@ export function ChallengeHub({
 
   const handleRapidAnswer = (optIdx: number) => {
     if (rapidSelected !== null || rapidOver) return;
-    const q = rapidPool[rapidIdx % rapidPool.length];
+    const q = rapidPool[rapidIdx];
+    if (!q) return;
+    if (!q) return;
+    onMarkQuestionsUsed([q.id]);
     const isCorrect = optIdx === q.correctIndex;
     setRapidSelected(optIdx);
     const nextAttempts = rapidAttempts + 1;
@@ -333,7 +353,16 @@ export function ChallengeHub({
         triggerShake();
       }
       window.setTimeout(() => {
-        setRapidIdx((p) => (p + 1) % rapidPool.length);
+        if (rapidIdx + 1 >= rapidPool.length) {
+          setRapidOver(true);
+          onBlitzComplete(
+            rapidSolved + (isCorrect ? 1 : 0),
+            rapidScore + (isCorrect ? 100 + Math.min(blitzCombo + 1, 5) * 20 : 0),
+            nextAttempts,
+          );
+          return;
+        }
+        setRapidIdx((p) => p + 1);
         setRapidSelected(null);
       }, 320);
     } else if (mode === 'ten') {
@@ -433,7 +462,7 @@ export function ChallengeHub({
               <button
                 type="button"
                 data-start-daily="true"
-                onClick={startDaily}
+                onClick={() => startDaily()}
                 className="mt-6 min-h-[50px] w-full rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#2563EB] hover:opacity-95 text-white font-semibold transition-opacity cursor-pointer"
               >
                 {isDailyDoneToday ? 'إعادة تحدي اليوم' : 'ابدأ تحدي اليوم'}
@@ -457,7 +486,7 @@ export function ChallengeHub({
               <button
                 type="button"
                 data-start-ten="true"
-                onClick={startTen}
+                onClick={() => startTen()}
                 className="mt-6 min-h-[50px] w-full rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-white font-semibold transition-colors cursor-pointer"
               >
                 ابدأ تحدي 10 أسئلة
@@ -486,7 +515,7 @@ export function ChallengeHub({
               <button
                 type="button"
                 data-start-survival="true"
-                onClick={startSurvival}
+                onClick={() => startSurvival()}
                 className="mt-6 min-h-[50px] w-full rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-white font-semibold transition-colors cursor-pointer"
               >
                 ابدأ تحدي السلسلة
@@ -510,7 +539,7 @@ export function ChallengeHub({
               <button
                 type="button"
                 data-start-blitz="true"
-                onClick={startBlitz}
+                onClick={() => startBlitz()}
                 className="mt-6 min-h-[50px] w-full rounded-xl bg-white/10 hover:bg-white/16 border border-white/15 text-white font-semibold transition-colors cursor-pointer"
               >
                 ابدأ سباق الوقت
@@ -524,6 +553,28 @@ export function ChallengeHub({
 
   // ======================== DAILY RUNNER ========================
   if (mode === 'daily') {
+    if (dailyItems.length === 0) {
+      return (
+        <main className="min-h-screen w-full flex items-center justify-center px-4 pb-20">
+          <section className="glass-panel max-w-lg w-full rounded-2xl p-6 text-center space-y-4 animate-panel-enter">
+            <h1 className="font-display text-2xl font-bold text-white">أكملت جميع الأسئلة المتاحة اليوم!</h1>
+            <p className="text-sm text-[#CBD5E1]">
+              يتجدد سجل الأسئلة خلال <span className="font-bold text-[#FDE68A] tabular-nums">{resetCountdown}</span>.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onResetQuestionUsage();
+                startDaily(true);
+              }}
+              className="min-h-[46px] px-5 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#2563EB] text-white text-sm font-bold cursor-pointer"
+            >
+              إعادة تعيين السجل
+            </button>
+          </section>
+        </main>
+      );
+    }
     if (dailyDone) {
       const report = buildIQProfileReport({
         sourceLabel: 'تحدي اليوم',
@@ -617,6 +668,7 @@ export function ChallengeHub({
               <InteractivePuzzleView
                 puzzle={item.data}
                 onComplete={(ok, _hint, pts) => {
+                  onMarkQuestionsUsed([item.data.id]);
                   if (ok) {
                     setDailyCorrect((p) => p + 1);
                     setDailyScore((p) => p + pts);
@@ -713,6 +765,7 @@ export function ChallengeHub({
                         type="button"
                         disabled={dailySelected !== null}
                         onClick={() => {
+                          onMarkQuestionsUsed([item.data.id]);
                           setDailySelected(oi);
                           if (isRight) {
                             setDailyCorrect((p) => p + 1);
@@ -774,6 +827,31 @@ export function ChallengeHub({
   }
 
   // ======================== SURVIVAL / BLITZ / TEN RUNNER ========================
+  if (rapidPool.length === 0) {
+    return (
+      <main className="min-h-screen w-full flex items-center justify-center px-4 pb-20">
+        <section className="glass-panel max-w-lg w-full rounded-2xl p-6 text-center space-y-4 animate-panel-enter">
+          <h1 className="font-display text-2xl font-bold text-white">أكملت جميع الأسئلة المتاحة اليوم!</h1>
+          <p className="text-sm text-[#CBD5E1]">
+            يتجدد سجل الأسئلة خلال <span className="font-bold text-[#FDE68A] tabular-nums">{resetCountdown}</span>.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              onResetQuestionUsage();
+              if (mode === 'survival') startSurvival(true);
+              else if (mode === 'blitz') startBlitz(true);
+              else startTen(true);
+            }}
+            className="min-h-[46px] px-5 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#2563EB] text-white text-sm font-bold cursor-pointer"
+          >
+            إعادة تعيين السجل
+          </button>
+        </section>
+      </main>
+    );
+  }
+
   if (rapidOver) {
     const safeAttempts = Math.max(1, rapidAttempts);
     const sourceLabel =
@@ -806,7 +884,11 @@ export function ChallengeHub({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={mode === 'survival' ? startSurvival : mode === 'ten' ? startTen : startBlitz}
+                onClick={() => {
+                  if (mode === 'survival') startSurvival();
+                  else if (mode === 'ten') startTen();
+                  else startBlitz();
+                }}
                 className="min-h-[46px] px-5 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#2563EB] text-white font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
@@ -840,7 +922,10 @@ export function ChallengeHub({
     );
   }
 
-  const rapidQ = rapidPool[rapidIdx % Math.max(1, rapidPool.length)];
+  const rapidQ = rapidPool[rapidIdx];
+  if (!rapidQ) {
+    return <main className="min-h-screen w-full" aria-live="polite" />;
+  }
   return (
     <div className="min-h-screen w-full flex flex-col pb-12">
       <header className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-4 pb-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
@@ -948,8 +1033,11 @@ export function ChallengeHub({
                   onClick={() => {
                     if (mode === 'ten') {
                       advanceTen();
+                    } else if (rapidIdx + 1 >= rapidPool.length) {
+                      setRapidOver(true);
+                      onSurvivalComplete(rapidScore, rapidSolved, Math.max(1, rapidAttempts));
                     } else {
-                      setRapidIdx((p) => (p + 1) % rapidPool.length);
+                      setRapidIdx((p) => p + 1);
                       setRapidSelected(null);
                     }
                   }}

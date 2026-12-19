@@ -13,6 +13,10 @@ import { SpeakButton } from './SpeakButton';
 
 interface FriendChallengeViewProps {
   allQuestions: LibraryQuestion[];
+  usedIds: string[];
+  resetCountdown: string;
+  onMarkQuestionsUsed: (ids: string[]) => void;
+  onResetQuestionUsage: () => void;
   voiceSettings: VoiceSettings;
   onHome: () => void;
   onConfetti: () => void;
@@ -20,6 +24,10 @@ interface FriendChallengeViewProps {
 
 export function FriendChallengeView({
   allQuestions,
+  usedIds,
+  resetCountdown,
+  onMarkQuestionsUsed,
+  onResetQuestionUsage,
   voiceSettings,
   onHome,
   onConfetti,
@@ -35,6 +43,7 @@ export function FriendChallengeView({
   const [scores, setScores] = useState<[number, number]>([0, 0]);
   const [selected, setSelected] = useState<number | null>(null);
   const [shaking, setShaking] = useState(false);
+  const [exhausted, setExhausted] = useState(false);
 
   const activePlayer: 0 | 1 = turnIndex % 2 === 0 ? 0 : 1;
   const activeName = activePlayer === 0 ? p1Name : p2Name;
@@ -45,7 +54,14 @@ export function FriendChallengeView({
       category === 'all'
         ? allQuestions
         : allQuestions.filter((item) => item.category === category);
-    const chosen = shuffleArray(pool).slice(0, Math.min(rounds, pool.length));
+    const available = pool.filter((item) => !usedIds.includes(item.id));
+    const chosen = shuffleArray(available).slice(0, Math.min(rounds, available.length));
+    if (chosen.length === 0) {
+      setExhausted(true);
+      soundEngine.playWrong();
+      return;
+    }
+    setExhausted(false);
     setDeck(chosen);
     setTurnIndex(0);
     setScores([0, 0]);
@@ -57,6 +73,7 @@ export function FriendChallengeView({
   const handleAnswer = (idx: number) => {
     if (selected !== null || !q) return;
     setSelected(idx);
+    onMarkQuestionsUsed([q.id]);
     const ok = idx === q.correctIndex;
     if (ok) {
       soundEngine.playCorrect();
@@ -118,6 +135,21 @@ export function FriendChallengeView({
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6">
         {phase === 'setup' && (
           <section className="glass-panel rounded-2xl p-6 sm:p-8 space-y-5 animate-panel-enter">
+            {exhausted && (
+              <div className="rounded-xl bg-[#D97706]/15 border border-[#F59E0B]/40 p-4 text-sm text-[#FDE68A] space-y-3">
+                <p>أكملت جميع الأسئلة المتاحة اليوم! يتجدد السجل خلال {resetCountdown}.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResetQuestionUsage();
+                    setExhausted(false);
+                  }}
+                  className="min-h-[40px] px-4 rounded-lg bg-[#D97706] text-white text-xs font-bold cursor-pointer"
+                >
+                  إعادة تعيين السجل
+                </button>
+              </div>
+            )}
             <div>
               <h1 className="font-display text-2xl font-bold text-white">تنافس وجهاً لوجه على نفس الجهاز</h1>
               <p className="mt-1 text-sm text-[#CBD5E1]">

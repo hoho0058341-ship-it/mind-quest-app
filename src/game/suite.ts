@@ -259,19 +259,23 @@ export type DailyChallengeItem =
   | { type: 'whoami'; data: WhoAmIItem }
   | { type: 'interactive'; data: InteractivePuzzle };
 
-export function buildDailyChallenge(dateKey: string = getTodayDateKey()): DailyChallengeItem[] {
+export function buildDailyChallenge(
+  dateKey: string = getTodayDateKey(),
+  excludedIds: readonly string[] = [],
+): DailyChallengeItem[] {
   const rng = createRng(dateKeyToSeed(dateKey));
-  const iqPick = shuffleArray(QUESTION_BANK, rng);
-  const prPick = shuffleArray(PRACTICAL_THEORETICAL_BANK, rng);
-  const whoPick = shuffleArray(WHO_AM_I_BANK, rng);
-  const intPick = shuffleArray(INTERACTIVE_PUZZLES, rng);
+  const excluded = new Set(excludedIds);
+  const iqPick = shuffleArray(QUESTION_BANK.filter((item) => !excluded.has(item.id)), rng);
+  const prPick = shuffleArray(PRACTICAL_THEORETICAL_BANK.filter((item) => !excluded.has(item.id)), rng);
+  const whoPick = shuffleArray(WHO_AM_I_BANK.filter((item) => !excluded.has(item.id)), rng);
+  const intPick = shuffleArray(INTERACTIVE_PUZZLES.filter((item) => !excluded.has(item.id)), rng);
 
   return [
-    { type: 'iq', data: iqPick[0] },
-    { type: 'practical', data: prPick[0] },
-    { type: 'interactive', data: intPick[0] },
-    { type: 'whoami', data: whoPick[0] },
-    { type: 'iq', data: iqPick[1] },
+    ...(iqPick[0] ? [{ type: 'iq' as const, data: iqPick[0] }] : []),
+    ...(prPick[0] ? [{ type: 'practical' as const, data: prPick[0] }] : []),
+    ...(intPick[0] ? [{ type: 'interactive' as const, data: intPick[0] }] : []),
+    ...(whoPick[0] ? [{ type: 'whoami' as const, data: whoPick[0] }] : []),
+    ...(iqPick[1] ? [{ type: 'iq' as const, data: iqPick[1] }] : []),
   ];
 }
 

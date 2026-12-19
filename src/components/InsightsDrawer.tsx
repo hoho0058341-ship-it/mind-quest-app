@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Award, BookOpen, CheckCircle2, Coins, Flame, Home, Trash2, Trophy, X } from 'lucide-react';
 import { formatSecondsArabic } from '../game/engine';
-import { BADGE_DEFS } from '../game/iqProfile';
+import { BADGE_DEFS, DOMAIN_LABELS } from '../game/iqProfile';
 import { computePlayerLevel, type SuiteStats } from '../game/suite';
 import type { PersistedStats } from '../game/types';
 
@@ -25,6 +25,15 @@ export function InsightsModal({
   const [tab, setTab] = useState<'achievements' | 'mistakes' | 'history'>('achievements');
   const [confirmClear, setConfirmClear] = useState(false);
   const level = computePlayerLevel(suiteStats.totalXP);
+  const totalAnswers = iqStats.history.reduce((sum, item) => sum + item.totalQuestions, 0);
+  const correctAnswers = iqStats.history.reduce((sum, item) => sum + item.correctCount, 0);
+  const totalAnswerTime = iqStats.history.reduce((sum, item) => sum + item.totalTimeSeconds, 0);
+  const overallAccuracy = totalAnswers ? Math.round((correctAnswers / totalAnswers) * 100) : 0;
+  const averageAnswerTime = totalAnswers ? totalAnswerTime / totalAnswers : 0;
+  const domainEntries = Object.entries(suiteStats.domainScores) as [
+    keyof typeof suiteStats.domainScores,
+    number,
+  ][];
 
   const panel = (
     <div
@@ -107,6 +116,51 @@ export function InsightsModal({
           />
         </div>
       </div>
+
+      <section className="mt-5 space-y-3" aria-label="ملخص الأداء">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="glass-subtle rounded-xl p-3 text-center">
+            <div className="font-display text-xl font-bold text-[#6EE7B7] tabular-nums">{overallAccuracy}%</div>
+            <div className="text-[11px] text-[#94A3B8]">الدقة الإجمالية</div>
+          </div>
+          <div className="glass-subtle rounded-xl p-3 text-center">
+            <div className="font-display text-xl font-bold text-[#93C5FD] tabular-nums">
+              {averageAnswerTime ? `${averageAnswerTime.toFixed(1)} ث` : '—'}
+            </div>
+            <div className="text-[11px] text-[#94A3B8]">متوسط زمن الإجابة</div>
+          </div>
+          <div className="glass-subtle rounded-xl p-3 text-center">
+            <div className="font-display text-xl font-bold text-[#FDE68A] tabular-nums">
+              {suiteStats.bestStreakOverall}
+            </div>
+            <div className="text-[11px] text-[#94A3B8]">أفضل سلسلة إجابات</div>
+          </div>
+        </div>
+        <div className="glass-subtle rounded-xl p-4 space-y-3">
+          <div className="text-sm font-bold text-white">نقاط القوة حسب المجال</div>
+          {domainEntries.map(([domain, score]) => (
+            <div key={domain}>
+              <div className="mb-1 flex justify-between text-xs text-[#CBD5E1]">
+                <span>{DOMAIN_LABELS[domain]}</span>
+                <span className="tabular-nums">{score}%</span>
+              </div>
+              <div
+                className="h-2 overflow-hidden rounded-full bg-white/10"
+                role="progressbar"
+                aria-label={DOMAIN_LABELS[domain]}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={score}
+              >
+                <div
+                  className="h-full rounded-full bg-gradient-to-l from-[#8B5CF6] to-[#34D399] transition-all"
+                  style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Tabs */}
       <div className="mt-5 flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
