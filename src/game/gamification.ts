@@ -3,6 +3,9 @@
  */
 
 import type { VoiceSettings } from './voice';
+import type { LibraryQuestion } from './library';
+import type { PersistedStats } from './types';
+import type { SuiteStats } from './suite';
 
 export interface Inventory {
   hints: number;
@@ -135,22 +138,156 @@ export function pickCoachMessage(mood: CoachMood, seed = Math.random()): string 
 export interface FullBackupPayload {
   schema: 'mizan_al_aql_backup_v1';
   exportedAt: string;
-  iqStats: unknown;
-  suiteStats: unknown;
-  customQuestions: unknown[];
+  iqStats: PersistedStats;
+  suiteStats: SuiteStats;
+  customQuestions: LibraryQuestion[];
   usedQuestionIds: string[];
   voiceSettings: VoiceSettings;
   muted: boolean;
   coachEnabled: boolean;
+  userName?: string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isPersistedStats(value: unknown): value is PersistedStats {
+  if (!isRecord(value)) return false;
+  if (
+    !isFiniteNumber(value.bestIQ) ||
+    !isFiniteNumber(value.bestScore) ||
+    !isFiniteNumber(value.gamesPlayed) ||
+    !Array.isArray(value.history)
+  ) {
+    return false;
+  }
+  return value.history.every(
+    (run) =>
+      isRecord(run) &&
+      typeof run.id === 'string' &&
+      typeof run.modeLabel === 'string' &&
+      isFiniteNumber(run.totalQuestions) &&
+      isFiniteNumber(run.correctCount) &&
+      isFiniteNumber(run.totalTimeSeconds) &&
+      isFiniteNumber(run.estimatedIQ) &&
+      Array.isArray(run.categories),
+  );
+}
+
+function isSuiteStats(value: unknown): value is SuiteStats {
+  if (!isRecord(value)) return false;
+  const inventory = value.inventory;
+  const domainScores = value.domainScores;
+  const numericFields = [
+    'totalXP',
+    'totalSolved',
+    'interactiveSolved',
+    'whoAmIFirstClueWins',
+    'whoAmIGamesPlayed',
+    'whoAmIBestScore',
+    'bestStreakOverall',
+    'dailyStreak',
+    'survivalBestScore',
+    'blitzBestSolved',
+    'maxMemoryLevel',
+    'fastestSpeedScore',
+    'bestAccuracyLogic',
+    'coins',
+  ];
+  if (!numericFields.every((field) => isFiniteNumber(value[field]))) return false;
+  if (
+    !Array.isArray(value.dailyCompletedDates) ||
+    !value.dailyCompletedDates.every((date) => typeof date === 'string') ||
+    !Array.isArray(value.unlockedAchievements) ||
+    !value.unlockedAchievements.every((badge) => typeof badge === 'string') ||
+    !Array.isArray(value.mistakes) ||
+    !isRecord(inventory) ||
+    !isRecord(domainScores)
+  ) {
+    return false;
+  }
+  const inventoryFields = ['hints', 'extraLives', 'eliminations', 'xpBoosts'];
+  const domainFields = ['logic', 'speed', 'memory', 'knowledge'];
+  return (
+    inventoryFields.every((field) => isFiniteNumber(inventory[field])) &&
+    domainFields.every((field) => isFiniteNumber(domainScores[field])) &&
+    value.mistakes.every(
+      (mistake) =>
+        isRecord(mistake) &&
+        typeof mistake.id === 'string' &&
+        typeof mistake.prompt === 'string' &&
+        typeof mistake.correctAnswer === 'string' &&
+        typeof mistake.explanation === 'string',
+    )
+  );
+}
+
+function isCustomQuestion(value: unknown): value is LibraryQuestion {
+  if (!isRecord(value) || !Array.isArray(value.options)) return false;
+  const correctIndex = value.correctIndex;
+  if (typeof correctIndex !== 'number') return false;
+  const categories = [
+    'logic',
+    'math',
+    'history',
+    'geography',
+    'science',
+    'general',
+    'whoami',
+    'practical',
+    'speed',
+  ];
+  return (
+    typeof value.id === 'string' &&
+    categories.includes(String(value.category)) &&
+    ['easy', 'medium', 'hard'].includes(String(value.difficulty)) &&
+    ['mcq', 'true_false', 'fill_blank', 'whoami'].includes(String(value.type)) &&
+    typeof value.prompt === 'string' &&
+    value.options.length >= 2 &&
+    value.options.every((option) => typeof option === 'string') &&
+    Number.isInteger(correctIndex) &&
+    correctIndex >= 0 &&
+    correctIndex < value.options.length &&
+    typeof value.hint === 'string' &&
+    typeof value.explanation === 'string'
+  );
+}
+
+function isVoiceSettings(value: unknown): value is VoiceSettings {
+  if (!isRecord(value)) return false;
+  return (
+    typeof value.voiceMuted === 'boolean' &&
+    typeof value.selectedVoiceURI === 'string' &&
+    isFiniteNumber(value.rate) &&
+    ['saudi', 'browser'].includes(String(value.engine)) &&
+    ['faisal', 'noura', 'salman'].includes(String(value.saudiVoiceId))
+  );
 }
 
 export function validateBackupPayload(raw: unknown): raw is FullBackupPayload {
-  if (!raw || typeof raw !== 'object') return false;
-  const obj = raw as Record<string, unknown>;
+  if (!isRecord(raw)) return false;
+  const obj = raw;
+  const customQuestions = obj.customQuestions;
+  const questionsAreValid =
+    Array.isArray(customQuestions) &&
+    customQuestions.every(isCustomQuestion);
   return (
     obj.schema === 'mizan_al_aql_backup_v1' &&
-    typeof obj.suiteStats === 'object' &&
-    obj.suiteStats !== null &&
-    Array.isArray(obj.customQuestions ?? [])
+    typeof obj.exportedAt === 'string' &&
+    Number.isFinite(Date.parse(obj.exportedAt)) &&
+    isSuiteStats(obj.suiteStats) &&
+    isPersistedStats(obj.iqStats) &&
+    Array.isArray(obj.usedQuestionIds) &&
+    obj.usedQuestionIds.every((id) => typeof id === 'string') &&
+    isVoiceSettings(obj.voiceSettings) &&
+    typeof obj.muted === 'boolean' &&
+    typeof obj.coachEnabled === 'boolean' &&
+    (obj.userName === undefined || typeof obj.userName === 'string') &&
+    questionsAreValid
   );
 }

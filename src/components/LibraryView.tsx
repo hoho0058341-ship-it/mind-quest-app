@@ -40,6 +40,7 @@ import { SpeakButton } from './SpeakButton';
 interface LibraryViewProps {
   allQuestions: LibraryQuestion[];
   usedIds: string[];
+  resetCountdown: string;
   difficulty: Difficulty;
   voiceSettings: VoiceSettings;
   coachEnabled: boolean;
@@ -60,6 +61,7 @@ const BATCH_SIZE = 16;
 export function LibraryView({
   allQuestions,
   usedIds,
+  resetCountdown,
   difficulty,
   voiceSettings,
   coachEnabled,
@@ -515,19 +517,21 @@ export function LibraryView({
         {exhaustedMsg && (
           <div className="rounded-2xl bg-[#D97706]/15 border border-[#F59E0B]/40 p-4 flex flex-wrap items-center justify-between gap-3 animate-panel-enter">
             <p className="text-sm text-[#FDE68A]">
-              انتهت جميع الأسئلة غير المستخدمة في هذا التصنيف حالياً! يمكنك إعادة تعيين السجل لتكرارها مجدداً.
+              {catFilter === 'all' && !search.trim()
+                ? `أكملت جميع الأسئلة المتاحة اليوم! يتجدد السجل خلال ${resetCountdown}.`
+                : 'انتهت الأسئلة غير المستخدمة في هذا التصنيف حالياً.'}
             </p>
             <button
               type="button"
               onClick={() => {
-                onResetUsedIds(filtered.map((q) => q.id));
+                onResetUsedIds(catFilter === 'all' && !search.trim() ? undefined : filtered.map((q) => q.id));
                 setExhaustedMsg(false);
                 soundEngine.playClick();
               }}
               className="min-h-[40px] px-4 rounded-xl bg-[#D97706] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>إعادة تعيين</span>
+              <span>إعادة تعيين السجل</span>
             </button>
           </div>
         )}

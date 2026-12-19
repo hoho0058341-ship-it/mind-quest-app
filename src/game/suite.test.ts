@@ -18,6 +18,7 @@ import {
 } from './suite';
 import { INTERACTIVE_PUZZLES, PRACTICAL_THEORETICAL_BANK } from './interactive';
 import { WHO_AM_I_BANK } from './whoami';
+import { BADGE_DEFS } from './iqProfile';
 
 test('WHO_AM_I_BANK integrity across all 3 difficulty levels', () => {
   const ids = new Set<string>();
@@ -101,6 +102,9 @@ test('Daily challenge is deterministic per date and streak calculates consecutiv
     dayA1.map((x) => `${x.type}:${x.data.id}`),
     dayB.map((x) => `${x.type}:${x.data.id}`),
   );
+  const excludedIds = dayA1.map((item) => item.data.id);
+  const withoutUsedQuestions = buildDailyChallenge('2026-12-18', excludedIds);
+  assert.ok(withoutUsedQuestions.every((item) => !excludedIds.includes(item.data.id)));
 
   assert.equal(computeDailyStreak(['2026-12-16', '2026-12-17', '2026-12-18'], '2026-12-18'), 3);
   assert.equal(computeDailyStreak(['2026-12-16', '2026-12-17'], '2026-12-18'), 2);
@@ -108,6 +112,7 @@ test('Daily challenge is deterministic per date and streak calculates consecutiv
 });
 
 test('XP leveling and achievement evaluation work accurately', () => {
+  assert.ok(BADGE_DEFS.length >= 10);
   const lvl1 = computePlayerLevel(120);
   assert.equal(lvl1.level, 1);
   assert.equal(lvl1.progressPercent, 40);

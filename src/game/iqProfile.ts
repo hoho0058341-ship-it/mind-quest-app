@@ -85,6 +85,18 @@ export const BADGE_DEFS: BadgeDef[] = [
     description: 'تجاوز 20 سؤالاً ولغزاً محلولاً بنجاح.',
     accent: 'emerald',
   },
+  {
+    id: 'persistent',
+    title: 'المثابر',
+    description: 'أكمل حل 50 سؤالاً ولغزاً.',
+    accent: 'blue',
+  },
+  {
+    id: 'streak_10',
+    title: 'سيد السلاسل',
+    description: 'حقق 10 إجابات صحيحة متتالية.',
+    accent: 'amber',
+  },
 ];
 
 export const DOMAIN_LABELS: Record<keyof DomainScores, string> = {
@@ -237,6 +249,8 @@ export function evaluateAllBadges(params: {
   if (params.dailyCount >= 1) set.add('daily_champion');
   if (params.bestStreak >= 5) set.add('streak_5');
   if (params.totalSolved >= 20) set.add('general_scholar');
+  if (params.totalSolved >= 50) set.add('persistent');
+  if (params.bestStreak >= 10) set.add('streak_10');
   return Array.from(set);
 }
 

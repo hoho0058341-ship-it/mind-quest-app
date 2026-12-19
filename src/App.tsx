@@ -34,16 +34,15 @@ import {
   type CoachMood,
   type FullBackupPayload,
 } from './game/gamification';
-import { blendDomainScores, buildIQProfileReport } from './game/iqProfile';
+import { blendDomainScores, buildIQProfileReport, getNextDailyCountdown } from './game/iqProfile';
 import {
   getAllLibraryQuestions,
   loadCustomQuestions,
   loadUsedQuestionIds,
   saveCustomQuestions,
-  saveUsedQuestionIds,
   type LibraryQuestion,
 } from './game/library';
-import { CATEGORY_LABELS, DIFFICULTY_LABELS } from './game/questions';
+import { CATEGORY_LABELS, DIFFICULTY_LABELS, QUESTION_BANK } from './game/questions';
 import { soundEngine } from './game/sound';
 import {
   DEFAULT_SUITE_STATS,
@@ -66,6 +65,13 @@ import type {
   PersistedStats,
 } from './game/types';
 import {
+  getDailyQuestionUsageRemainingMs,
+  loadDailyQuestionUsage,
+  resetDailyQuestionUsage,
+  saveDailyQuestionUsage,
+  saveProgressSnapshot,
+} from './services/storage';
+import {
   DEFAULT_VOICE_SETTINGS,
   buildResultSpeechText,
   speakArabic,
@@ -77,6 +83,12 @@ const OPTION_LETTERS = ['أ', 'ب', 'ج', 'د'];
 const VOICE_STORAGE_KEY = 'mizan_al_aql_voice_v1';
 const COACH_STORAGE_KEY = 'mizan_al_aql_coach_v1';
 const MUTED_STORAGE_KEY = 'mizan_al_aql_muted_v1';
+const USER_NAME_STORAGE_KEY = 'mizan_al_aql_user_name_v1';
+const DAILY_USAGE_SAVE_ERROR =
+  'تعذر حفظ سجل الأسئلة على هذا الجهاز. صدّر نسخة احتياطية وتحقق من مساحة التخزين.';
+const DAILY_USAGE_RESET_ERROR = 'تعذر حفظ إعادة تعيين سجل الأسئلة على هذا الجهاز.';
+const PROGRESS_SAVE_ERROR =
+  'تعذر حفظ تقدمك محلياً. صدّر نسخة احتياطية وتحقق من مساحة التخزين.';
 
 type ActiveSection =
   | 'home'
@@ -107,6 +119,22 @@ function loadBool(key: string, fallback: boolean): boolean {
   } catch {
     return fallback;
   }
+}
+
+function loadUserName(): string {
+  try {
+    return window.localStorage.getItem(USER_NAME_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+function formatResetCountdown(milliseconds: number): string {
+  const totalSeconds = Math.ceil(milliseconds / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
 export default function App() {
@@ -145,6 +173,15 @@ export default function App() {
     loadCustomQuestions(),
   );
   const [usedQuestionIds, setUsedQuestionIds] = useState<string[]>(() => loadUsedQuestionIds());
+  const usedQuestionIdsRef = useRef(usedQuestionIds);
+  const [usageStartedAt, setUsageStartedAt] = useState(
+    () => loadDailyQuestionUsage().startedAt,
+  );
+  const [usageRemainingMs, setUsageRemainingMs] = useState(
+    () => getDailyQuestionUsageRemainingMs(),
+  );
+  const [userName, setUserName] = useState(() => loadUserName());
+  const [persistenceNotice, setPersistenceNotice] = useState<string | null>(null);
 
   const [showShop, setShowShop] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
@@ -155,6 +192,9 @@ export default function App() {
   const [stats, setStats] = useState<PersistedStats>(() => loadPersistedStats());
   const [suiteStats, setSuiteStats] = useState<SuiteStats>(() => loadSuiteStats());
   const [runSummary, setRunSummary] = useState<GameRunSummary | null>(null);
+  const [dailyCountdown, setDailyCountdown] = useState(
+    () => getNextDailyCountdown().formatted,
+  );
 
   const lastTickSecondRef = useRef<number>(-1);
   const allLibraryQuestions = useMemo(
@@ -201,6 +241,31 @@ export default function App() {
     },
     [fireConfetti, stats.bestIQ],
   );
+
+  const markQuestionIdsUsed = useCallback((ids: readonly string[]) => {
+    const next = Array.from(new Set([...usedQuestionIdsRef.current, ...ids]));
+    usedQuestionIdsRef.current = next;
+    setUsedQuestionIds(next);
+    try {
+      saveDailyQuestionUsage(next);
+      setPersistenceNotice((notice) =>
+        notice === DAILY_USAGE_SAVE_ERROR || notice === DAILY_USAGE_RESET_ERROR ? null : notice,
+      );
+    } catch {
+      setPersistenceNotice(DAILY_USAGE_SAVE_ERROR);
+    }
+  }, []);
+
+  const resetQuestionUsage = useCallback(() => {
+    try {
+      const usage = resetDailyQuestionUsage();
+      setPersistenceNotice((notice) => (notice === DAILY_USAGE_RESET_ERROR ? null : notice));
+      return usage;
+    } catch {
+      setPersistenceNotice(DAILY_USAGE_RESET_ERROR);
+      return { usedQuestionIds: [], startedAt: Date.now() };
+    }
+  }, []);
 
   const recordMistake = useCallback(
     (entry: Omit<MistakeEntry, 'addedAt'>) => {
@@ -253,11 +318,79 @@ export default function App() {
     }
   }, [voiceSettings]);
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(USER_NAME_STORAGE_KEY, userName.trim().slice(0, 40));
+    } catch {
+      // ignore
+    }
+  }, [userName]);
+
+  useEffect(() => {
+    const refreshUsage = () => {
+      const usage = loadDailyQuestionUsage();
+      setUsageRemainingMs(getDailyQuestionUsageRemainingMs());
+      if (usage.startedAt !== usageStartedAt) {
+        setUsageStartedAt(usage.startedAt);
+        usedQuestionIdsRef.current = usage.usedQuestionIds;
+        setUsedQuestionIds(usage.usedQuestionIds);
+      }
+    };
+    const interval = window.setInterval(refreshUsage, 1000);
+    return () => window.clearInterval(interval);
+  }, [usageStartedAt]);
+
+  useEffect(() => {
+    const interval = window.setInterval(
+      () => setDailyCountdown(getNextDailyCountdown().formatted),
+      1000,
+    );
+    return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    try {
+      saveProgressSnapshot({
+        schema: 'mizan_al_aql_progress_v1',
+        savedAt: new Date().toISOString(),
+        points: stats.bestScore,
+        xp: suiteStats.totalXP,
+        level: computePlayerLevel(suiteStats.totalXP).level,
+        badges: suiteStats.unlockedAchievements,
+        usedQuestionIds,
+        stats,
+        suiteStats,
+        customQuestions,
+        settings: { userName, muted, coachEnabled, voiceSettings },
+      });
+      setPersistenceNotice((notice) => (notice === PROGRESS_SAVE_ERROR ? null : notice));
+    } catch {
+      setPersistenceNotice(PROGRESS_SAVE_ERROR);
+    }
+  }, [
+    coachEnabled,
+    customQuestions,
+    muted,
+    stats,
+    suiteStats,
+    usedQuestionIds,
+    userName,
+    voiceSettings,
+  ]);
+
   const startGame = useCallback(
-    (modeOverride?: GameModeId, options?: { silent?: boolean }) => {
+    (modeOverride?: GameModeId, options?: { silent?: boolean; ignoreUsed?: boolean }) => {
       const modeToUse = modeOverride ?? selectedMode;
       const cfg = getModeConfig(modeToUse);
-      const newDeck = buildSessionDeck(modeToUse, undefined, Math.random, selectedDifficulty);
+      const availableQuestions = options?.ignoreUsed
+        ? QUESTION_BANK
+        : QUESTION_BANK.filter((question) => !usedQuestionIds.includes(question.id));
+      const newDeck = buildSessionDeck(
+        modeToUse,
+        availableQuestions,
+        Math.random,
+        selectedDifficulty,
+      );
 
       stopSpeaking();
       setSection('iq');
@@ -299,7 +432,13 @@ export default function App() {
         soundEngine.playClick();
       }
     },
-    [selectedMode, selectedDifficulty, suiteStats.inventory.eliminations, suiteStats.inventory.hints],
+    [
+      selectedMode,
+      selectedDifficulty,
+      suiteStats.inventory.eliminations,
+      suiteStats.inventory.hints,
+      usedQuestionIds,
+    ],
   );
 
   // Support ?autostart=1 for automated verification
@@ -340,6 +479,7 @@ export default function App() {
         pointsEarned: earned,
       };
 
+      markQuestionIdsUsed([currentQuestion.id]);
       setSelectedOption(optionIndex);
       setTimedOut(isTimeout);
       setLastPointsEarned(earned);
@@ -384,6 +524,7 @@ export default function App() {
       fireConfetti,
       hintShown,
       isAnswered,
+      markQuestionIdsUsed,
       phase,
       recordMistake,
       section,
@@ -586,12 +727,16 @@ export default function App() {
     savePersistedStats(DEFAULT_STATS);
     saveSuiteStats(DEFAULT_SUITE_STATS);
     saveCustomQuestions([]);
-    saveUsedQuestionIds([]);
+    const usage = resetQuestionUsage();
+    usedQuestionIdsRef.current = usage.usedQuestionIds;
     setStats(DEFAULT_STATS);
     setSuiteStats(DEFAULT_SUITE_STATS);
     setCustomQuestions([]);
-    setUsedQuestionIds([]);
-  }, []);
+    setUsedQuestionIds(usage.usedQuestionIds);
+    setUsageStartedAt(usage.startedAt);
+    setUsageRemainingMs(getDailyQuestionUsageRemainingMs());
+    setUserName('');
+  }, [resetQuestionUsage]);
 
   const handleExportBackup = useCallback(() => {
     const payload: FullBackupPayload = {
@@ -604,6 +749,7 @@ export default function App() {
       voiceSettings,
       muted,
       coachEnabled,
+      userName,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -613,7 +759,7 @@ export default function App() {
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     soundEngine.playClick();
-  }, [coachEnabled, customQuestions, muted, stats, suiteStats, usedQuestionIds, voiceSettings]);
+  }, [coachEnabled, customQuestions, muted, stats, suiteStats, usedQuestionIds, userName, voiceSettings]);
 
   const handleImportBackup = useCallback((rawJson: string): { ok: boolean; message: string } => {
     try {
@@ -621,8 +767,8 @@ export default function App() {
       if (!validateBackupPayload(parsed)) {
         return { ok: false, message: 'صيغة ملف النسخة الاحتياطية غير صحيحة.' };
       }
-      const nextStats = { ...DEFAULT_STATS, ...(parsed.iqStats as Partial<PersistedStats>) };
-      const nextSuiteRaw = parsed.suiteStats as Partial<SuiteStats>;
+      const nextStats = { ...DEFAULT_STATS, ...parsed.iqStats };
+      const nextSuiteRaw = parsed.suiteStats;
       const nextSuite: SuiteStats = {
         ...DEFAULT_SUITE_STATS,
         ...nextSuiteRaw,
@@ -635,34 +781,35 @@ export default function App() {
           ...(nextSuiteRaw.domainScores ?? {}),
         },
       };
-      const nextCustom = Array.isArray(parsed.customQuestions)
-        ? (parsed.customQuestions as LibraryQuestion[])
-        : [];
-      const nextUsed = Array.isArray(parsed.usedQuestionIds)
-        ? parsed.usedQuestionIds.filter((id): id is string => typeof id === 'string')
-        : [];
+      const nextCustom = parsed.customQuestions;
+      const nextUsed = parsed.usedQuestionIds;
+      const nextUsage = resetQuestionUsage();
+      saveDailyQuestionUsage(nextUsed);
+      usedQuestionIdsRef.current = nextUsed;
       const nextVoice: VoiceSettings = {
         ...DEFAULT_VOICE_SETTINGS,
-        ...(parsed.voiceSettings ?? {}),
+        ...parsed.voiceSettings,
       };
 
       savePersistedStats(nextStats);
       saveSuiteStats(nextSuite);
       saveCustomQuestions(nextCustom);
-      saveUsedQuestionIds(nextUsed);
       setStats(nextStats);
       setSuiteStats(nextSuite);
       setCustomQuestions(nextCustom);
       setUsedQuestionIds(nextUsed);
+      setUsageStartedAt(nextUsage.startedAt);
+      setUsageRemainingMs(getDailyQuestionUsageRemainingMs());
       setVoiceSettings(nextVoice);
       if (typeof parsed.muted === 'boolean') setMuted(parsed.muted);
       if (typeof parsed.coachEnabled === 'boolean') setCoachEnabled(parsed.coachEnabled);
+      if (typeof parsed.userName === 'string') setUserName(parsed.userName.slice(0, 40));
       soundEngine.playCorrect();
       return { ok: true, message: 'تم استرجاع النسخة الاحتياطية بنجاح!' };
     } catch {
       return { ok: false, message: 'تعذر قراءة الملف — تأكد أنه ملف JSON سليم.' };
     }
-  }, []);
+  }, [resetQuestionUsage]);
 
   const handleAddCustomQuestion = useCallback((q: LibraryQuestion) => {
     setCustomQuestions((prev) => {
@@ -680,23 +827,29 @@ export default function App() {
     });
   }, []);
 
-  const handleMarkQuestionsUsed = useCallback((ids: string[]) => {
-    setUsedQuestionIds((prev) => {
-      const merged = Array.from(new Set([...prev, ...ids]));
-      saveUsedQuestionIds(merged);
-      return merged;
-    });
-  }, []);
+  const handleMarkQuestionsUsed = markQuestionIdsUsed;
 
   const handleResetUsedIds = useCallback((idsToClear?: string[]) => {
-    setUsedQuestionIds((prev) => {
-      const next = idsToClear
-        ? prev.filter((id) => !idsToClear.includes(id))
-        : [];
-      saveUsedQuestionIds(next);
-      return next;
-    });
-  }, []);
+    if (!idsToClear) {
+      const usage = resetQuestionUsage();
+      usedQuestionIdsRef.current = usage.usedQuestionIds;
+      setUsedQuestionIds(usage.usedQuestionIds);
+      setUsageStartedAt(usage.startedAt);
+      setUsageRemainingMs(getDailyQuestionUsageRemainingMs());
+      return;
+    }
+    const next = usedQuestionIdsRef.current.filter((id) => !idsToClear.includes(id));
+    usedQuestionIdsRef.current = next;
+    try {
+      saveDailyQuestionUsage(next);
+      setPersistenceNotice((notice) =>
+        notice === DAILY_USAGE_SAVE_ERROR || notice === DAILY_USAGE_RESET_ERROR ? null : notice,
+      );
+    } catch {
+      setPersistenceNotice(DAILY_USAGE_SAVE_ERROR);
+    }
+    setUsedQuestionIds(next);
+  }, [resetQuestionUsage]);
 
   const handleConsumeExtraLife = useCallback((): boolean => {
     if (suiteStats.inventory.extraLives <= 0) return false;
@@ -729,6 +882,18 @@ export default function App() {
       historicalDomains: suiteStats.domainScores,
     });
   }, [runSummary, selectedDifficulty, selectedMode, suiteStats.domainScores]);
+
+  const historyQuestionsAnswered = stats.history.reduce(
+    (total, run) => total + run.totalQuestions,
+    0,
+  );
+  const historyCorrectAnswers = stats.history.reduce(
+    (total, run) => total + run.correctCount,
+    0,
+  );
+  const overallAccuracy = historyQuestionsAnswered
+    ? Math.round((historyCorrectAnswers / historyQuestionsAnswered) * 100)
+    : 0;
 
   // Unified keyboard shortcuts
   useEffect(() => {
@@ -842,6 +1007,9 @@ export default function App() {
         stats={stats}
         suiteStats={suiteStats}
         libraryTotalCount={allLibraryQuestions.length}
+        userName={userName}
+        accuracy={overallAccuracy}
+        dailyCountdown={dailyCountdown}
         onSelectMode={setSelectedMode}
         onSelectDifficulty={setSelectedDifficulty}
         onStartIQ={() => startGame()}
@@ -880,6 +1048,7 @@ export default function App() {
       <LibraryView
         allQuestions={allLibraryQuestions}
         usedIds={usedQuestionIds}
+        resetCountdown={formatResetCountdown(usageRemainingMs)}
         difficulty={selectedDifficulty}
         voiceSettings={voiceSettings}
         coachEnabled={coachEnabled}
@@ -924,6 +1093,10 @@ export default function App() {
     viewContent = (
       <FriendChallengeView
         allQuestions={allLibraryQuestions}
+        usedIds={usedQuestionIds}
+        resetCountdown={formatResetCountdown(usageRemainingMs)}
+        onMarkQuestionsUsed={handleMarkQuestionsUsed}
+        onResetQuestionUsage={handleResetUsedIds}
         voiceSettings={voiceSettings}
         onHome={handleReturnHome}
         onConfetti={fireConfetti}
@@ -955,10 +1128,12 @@ export default function App() {
         suiteStats={suiteStats}
         customQuestionsCount={customQuestions.length}
         usedQuestionsCount={usedQuestionIds.length}
+        userName={userName}
         asPage
         onToggleMute={() => setMuted((prev) => !prev)}
         onToggleCoach={() => setCoachEnabled((prev) => !prev)}
         onChangeVoiceSettings={setVoiceSettings}
+        onChangeUserName={setUserName}
         onExportBackup={handleExportBackup}
         onImportBackup={handleImportBackup}
         onResetProgress={handleClearAll}
@@ -1024,6 +1199,10 @@ export default function App() {
         voiceSettings={voiceSettings}
         coachEnabled={coachEnabled}
         historicalItems={historicalWhoAmI}
+        usedIds={usedQuestionIds}
+        resetCountdown={formatResetCountdown(usageRemainingMs)}
+        onMarkQuestionsUsed={handleMarkQuestionsUsed}
+        onResetQuestionUsage={handleResetUsedIds}
         onChangeDifficulty={setSelectedDifficulty}
         onHome={handleReturnHome}
         onConfetti={fireConfetti}
@@ -1051,6 +1230,10 @@ export default function App() {
         suiteStats={suiteStats}
         voiceSettings={voiceSettings}
         allQuestions={allLibraryQuestions}
+        usedIds={usedQuestionIds}
+        resetCountdown={formatResetCountdown(usageRemainingMs)}
+        onMarkQuestionsUsed={handleMarkQuestionsUsed}
+        onResetQuestionUsage={handleResetUsedIds}
         onHome={handleReturnHome}
         onConfetti={fireConfetti}
         onConsumeExtraLife={handleConsumeExtraLife}
@@ -1119,6 +1302,27 @@ export default function App() {
           }));
         }}
       />
+    );
+  } else if (section === 'iq' && deck.length === 0) {
+    viewContent = (
+      <main className="min-h-screen w-full flex items-center justify-center px-4 pb-20">
+        <section className="glass-panel max-w-lg w-full rounded-2xl p-6 text-center space-y-4 animate-panel-enter">
+          <h1 className="font-display text-2xl font-bold text-white">أكملت جميع الأسئلة المتاحة اليوم!</h1>
+          <p className="text-sm text-[#CBD5E1]">
+            يتجدد سجل الأسئلة خلال <span className="font-bold text-[#FDE68A] tabular-nums">{formatResetCountdown(usageRemainingMs)}</span>.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              handleResetUsedIds();
+              startGame(selectedMode, { silent: true, ignoreUsed: true });
+            }}
+            className="min-h-[46px] px-5 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#2563EB] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+          >
+            <span>إعادة تعيين السجل</span>
+          </button>
+        </section>
+      </main>
     );
   } else if (phase === 'gameover' && runSummary && iqProfileReport) {
     viewContent = (
@@ -1482,6 +1686,14 @@ export default function App() {
   return (
     <>
       {viewContent}
+      {persistenceNotice && (
+        <div
+          role="alert"
+          className="fixed top-3 inset-x-3 z-[70] mx-auto max-w-xl rounded-xl border border-[#F59E0B]/50 bg-[#1F2937]/95 px-4 py-3 text-sm text-[#FDE68A] shadow-xl backdrop-blur"
+        >
+          {persistenceNotice}
+        </div>
+      )}
       {showBottomNav && <BottomNav active={activeNavTab} onSelect={handleNavSelect} />}
       {showShop && (
         <ShopModal

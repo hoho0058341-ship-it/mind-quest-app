@@ -5,6 +5,8 @@ import {
   purchaseShopItem,
   validateBackupPayload,
 } from './gamification.ts';
+import { DEFAULT_STATS } from './engine.ts';
+import { DEFAULT_SUITE_STATS } from './suite.ts';
 import {
   BUNDLED_LIBRARY,
   LIBRARY_CATEGORIES,
@@ -16,6 +18,11 @@ import {
   loadQuestionBatch,
   pickWhoAmIDiverseQuestions,
 } from './library.ts';
+import {
+  EXPECTED_QUESTION_COUNTS,
+  getQuestionBankValidationErrors,
+  questions as newQuestions,
+} from '../data/index.ts';
 import { DEFAULT_VOICE_SETTINGS, buildResultSpeechText } from './voice.ts';
 
 test('bundled questions.json contains at least 150 unique valid questions across all 9 categories', () => {
@@ -47,6 +54,21 @@ test('bundled questions.json contains at least 150 unique valid questions across
   const counts = getCategoryCounts(BUNDLED_LIBRARY);
   for (const cat of LIBRARY_CATEGORIES) {
     assert.ok(counts[cat.id] >= 10, `Expected category ${cat.id} to have >=10 items, got ${counts[cat.id]}`);
+  }
+});
+
+test('new categorized bank contains exactly 150 valid, non-repeating questions', () => {
+  assert.equal(newQuestions.length, 150);
+  assert.deepEqual(getQuestionBankValidationErrors(), []);
+  for (const [category, expected] of Object.entries(EXPECTED_QUESTION_COUNTS)) {
+    assert.equal(newQuestions.filter((question) => question.category === category).length, expected);
+  }
+  for (const question of newQuestions) {
+    if (question.category !== 'whoami') {
+      assert.equal(question.options?.length, 4, `${question.id} should have four answer options`);
+      assert.equal(new Set(question.options).size, question.options?.length);
+      assert.ok(question.options?.includes(question.answer));
+    }
   }
 });
 
@@ -130,8 +152,8 @@ test('validateBackupPayload accepts valid payload and rejects corrupted objects'
     validateBackupPayload({
       schema: 'mizan_al_aql_backup_v1',
       exportedAt: '2026-12-18T00:00:00Z',
-      iqStats: {},
-      suiteStats: { coins: 120 },
+      iqStats: DEFAULT_STATS,
+      suiteStats: DEFAULT_SUITE_STATS,
       customQuestions: [],
       usedQuestionIds: [],
       voiceSettings: DEFAULT_VOICE_SETTINGS,
@@ -166,23 +188,27 @@ test('buildResultSpeechText produces motivational Arabic summary', () => {
   assert.match(mid, /أحسنت/);
 });
 
-test('Who Am I bank has exactly 50 unique items (who_001..who_050) with required subcategory counts and 3 clues each', () => {
+test('Who Am I bank has 65 unique items with required subcategory counts and 3 clues each', () => {
   const whoItems = BUNDLED_LIBRARY.filter((q) => q.category === 'whoami');
-  assert.equal(whoItems.length, 50, `Expected exactly 50 whoami items, got ${whoItems.length}`);
+  assert.equal(whoItems.length, 65, `Expected exactly 65 whoami items, got ${whoItems.length}`);
 
   const ids = new Set(whoItems.map((q) => q.id));
-  assert.equal(ids.size, 50, 'All 50 whoami IDs must be unique');
+  assert.equal(ids.size, 65, 'All 65 whoami IDs must be unique');
   for (let i = 1; i <= 50; i += 1) {
     const expectedId = `who_${String(i).padStart(3, '0')}`;
     assert.ok(ids.has(expectedId), `Missing expected id ${expectedId}`);
   }
+  for (let i = 1; i <= 15; i += 1) {
+    const expectedId = `whoAmI_${String(i).padStart(3, '0')}`;
+    assert.ok(ids.has(expectedId), `Missing expected id ${expectedId}`);
+  }
 
   const expectedCounts: Record<string, number> = {
-    historical: 15,
-    professions: 10,
-    animals: 10,
-    places: 8,
-    objects: 7,
+    historical: 18,
+    professions: 13,
+    animals: 13,
+    places: 11,
+    objects: 10,
   };
   const actualCounts: Record<string, number> = {};
   for (const q of whoItems) {

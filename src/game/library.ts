@@ -1,4 +1,10 @@
 import libraryJson from '../data/questions.json';
+import { newLibraryQuestions } from '../data';
+import {
+  loadDailyQuestionUsage,
+  saveDailyQuestionUsage,
+  USED_QUESTIONS_STORAGE_KEY,
+} from '../services/storage';
 import { shuffleArray } from './engine';
 import type { Difficulty } from './types';
 
@@ -120,7 +126,7 @@ export function pickWhoAmIDiverseQuestions(
     (q) => q.category === 'whoami' && (q.clues?.length ?? 0) >= 3,
   );
   const freshItems = whoItems.filter((q) => !excludeSet.has(q.id));
-  const pool = freshItems.length >= Math.min(count, whoItems.length) ? freshItems : whoItems;
+  const pool = freshItems;
 
   if (subCategory !== 'all') {
     const subPool = pool.filter((q) => q.subCategory === subCategory);
@@ -181,12 +187,12 @@ export function pickWhoAmIDiverseQuestions(
 }
 
 export const CUSTOM_QUESTIONS_STORAGE_KEY = 'mizan_al_aql_custom_questions_v1';
-export const USED_QUESTIONS_STORAGE_KEY = 'mizan_al_aql_used_questions_v1';
+export { USED_QUESTIONS_STORAGE_KEY };
 
 /** Base bundled library imported from external /src/data/questions.json (scalable to 10,000+). */
 export const BUNDLED_LIBRARY: LibraryQuestion[] = (
   libraryJson.questions as LibraryQuestion[]
-).map((q) => ({ ...q }));
+).map((q) => ({ ...q })).concat(newLibraryQuestions);
 
 export function getAllLibraryQuestions(customQuestions: readonly LibraryQuestion[] = []): LibraryQuestion[] {
   return [...customQuestions, ...BUNDLED_LIBRARY];
@@ -320,22 +326,11 @@ export function saveCustomQuestions(questions: readonly LibraryQuestion[]): void
 }
 
 export function loadUsedQuestionIds(): string[] {
-  try {
-    const raw = window.localStorage.getItem(USED_QUESTIONS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
+  return loadDailyQuestionUsage().usedQuestionIds;
 }
 
 export function saveUsedQuestionIds(ids: readonly string[]): void {
-  try {
-    window.localStorage.setItem(USED_QUESTIONS_STORAGE_KEY, JSON.stringify(Array.from(new Set(ids))));
-  } catch {
-    // Ignore quota errors
-  }
+  saveDailyQuestionUsage(ids);
 }
 
 export function createCustomQuestion(input: {

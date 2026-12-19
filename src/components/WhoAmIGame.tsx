@@ -44,6 +44,10 @@ interface WhoAmIGameProps {
   voiceSettings: VoiceSettings;
   coachEnabled: boolean;
   historicalItems?: LibraryQuestion[];
+  usedIds: string[];
+  resetCountdown: string;
+  onMarkQuestionsUsed: (ids: string[]) => void;
+  onResetQuestionUsage: () => void;
   onChangeDifficulty: (d: Difficulty) => void;
   onHome: () => void;
   onConfetti: () => void;
@@ -131,6 +135,10 @@ export function WhoAmIGame({
   voiceSettings,
   coachEnabled,
   historicalItems = [],
+  usedIds,
+  resetCountdown,
+  onMarkQuestionsUsed,
+  onResetQuestionUsage,
   onChangeDifficulty,
   onHome,
   onConfetti,
@@ -164,10 +172,10 @@ export function WhoAmIGame({
 
   const [subFilter, setSubFilter] = useState<WhoAmISubCategory | 'all'>('all');
   const [deck, setDeck] = useState<WhoAmIItem[]>(() =>
-    buildWhoAmIRoundDeck(sourcePool, difficulty, 'all', []),
+    buildWhoAmIRoundDeck(sourcePool, difficulty, 'all', usedIds),
   );
   const [seenIds, setSeenIds] = useState<string[]>(() =>
-    deck.map((item) => item.id),
+    [...usedIds, ...deck.map((item) => item.id)],
   );
   const [coachState, setCoachState] = useState<{ mood: CoachMood; text: string }>({
     mood: 'welcome',
@@ -193,37 +201,17 @@ export function WhoAmIGame({
   const [roundStartMs, setRoundStartMs] = useState(() => Date.now());
   const [finalAvgTime, setFinalAvgTime] = useState(12);
 
-  const item = deck[index];
-  const smartDeduction = (smartHintLetter ? 45 : 0) + (smartHintExtra ? 45 : 0);
-  const potentialPts = Math.max(
-    50,
-    getWhoAmICluePoints(cluesShown) - smartDeduction - (eliminated.length > 0 ? 40 : 0),
-  );
-
-  const triggerShake = () => {
-    setShaking(false);
-    window.requestAnimationFrame(() => {
-      setShaking(true);
-      window.setTimeout(() => setShaking(false), 420);
-    });
-  };
-
   const resetDeck = (
     diff: Difficulty,
     nextSub: WhoAmISubCategory | 'all' = subFilter,
+    ignoreUsed = false,
   ) => {
     setSubFilter(nextSub);
-    const prevSeen = nextSub === subFilter ? seenIds : [];
-    const nextDeck = buildWhoAmIRoundDeck(sourcePool, diff, nextSub, prevSeen);
-    const finalDeck =
-      nextDeck.length > 0
-        ? nextDeck
-        : buildWhoAmIRoundDeck(sourcePool, diff, nextSub, []);
+    const prevSeen = nextSub === subFilter ? seenIds : usedIds;
+    const excludedIds = ignoreUsed ? [] : [...usedIds, ...prevSeen];
+    const finalDeck = buildWhoAmIRoundDeck(sourcePool, diff, nextSub, excludedIds);
     const nextIds = finalDeck.map((d) => d.id);
-    const mergedSeen =
-      prevSeen.length + nextIds.length >= sourcePool.length
-        ? nextIds
-        : Array.from(new Set([...prevSeen, ...nextIds]));
+    const mergedSeen = Array.from(new Set([...excludedIds, ...nextIds]));
     setSeenIds(mergedSeen);
     setDeck(finalDeck);
     setIndex(0);
@@ -245,7 +233,45 @@ export function WhoAmIGame({
     setCoachState({ mood: 'welcome', text: pickCoachMessage('welcome') });
   };
 
+  const item = deck[index];
+  if (!item) {
+    return (
+      <main className="min-h-screen w-full flex items-center justify-center px-4 pb-20">
+        <section className="glass-panel max-w-lg w-full rounded-2xl p-6 text-center space-y-4 animate-panel-enter">
+          <h1 className="font-display text-2xl font-bold text-white">أكملت جميع الأسئلة المتاحة اليوم!</h1>
+          <p className="text-sm text-[#CBD5E1]">
+            يتجدد سجل الأسئلة خلال <span className="font-bold text-[#FDE68A] tabular-nums">{resetCountdown}</span>.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              onResetQuestionUsage();
+              resetDeck(difficulty, 'all', true);
+            }}
+            className="min-h-[46px] px-5 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#2563EB] text-white text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+          >
+            إعادة تعيين السجل
+          </button>
+        </section>
+      </main>
+    );
+  }
+  const smartDeduction = (smartHintLetter ? 45 : 0) + (smartHintExtra ? 45 : 0);
+  const potentialPts = Math.max(
+    50,
+    getWhoAmICluePoints(cluesShown) - smartDeduction - (eliminated.length > 0 ? 40 : 0),
+  );
+
+  const triggerShake = () => {
+    setShaking(false);
+    window.requestAnimationFrame(() => {
+      setShaking(true);
+      window.setTimeout(() => setShaking(false), 420);
+    });
+  };
+
   const handleCorrect = () => {
+    onMarkQuestionsUsed([item.id]);
     setRoundState('correct');
     setLastPoints(potentialPts);
     setScore((prev) => prev + potentialPts);
@@ -259,6 +285,7 @@ export function WhoAmIGame({
   };
 
   const handleWrongText = () => {
+    onMarkQuestionsUsed([item.id]);
     setFeedbackMsg('إجابة غير مطابقة — جرّب كشف مرحلة تلميح أخرى أو استخدام «تلميح ذكي».');
     setCoachState({ mood: 'wrong', text: pickCoachMessage('wrong') });
     soundEngine.playWrong();
@@ -277,6 +304,7 @@ export function WhoAmIGame({
 
   const handleChoiceClick = (idx: number) => {
     if (roundState !== 'playing' || eliminated.includes(idx)) return;
+    onMarkQuestionsUsed([item.id]);
     if (idx === item.correctIndex) {
       handleCorrect();
     } else {

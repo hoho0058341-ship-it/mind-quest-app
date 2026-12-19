@@ -26,6 +26,9 @@ interface TitleScreenProps {
   stats: PersistedStats;
   suiteStats: SuiteStats;
   libraryTotalCount: number;
+  userName: string;
+  accuracy: number;
+  dailyCountdown: string;
   onSelectMode: (mode: GameModeId) => void;
   onSelectDifficulty: (difficulty: Difficulty) => void;
   onStartIQ: () => void;
@@ -44,6 +47,9 @@ export function TitleScreen({
   stats,
   suiteStats,
   libraryTotalCount,
+  userName,
+  accuracy,
+  dailyCountdown,
   onSelectMode,
   onSelectDifficulty,
   onStartIQ,
@@ -57,9 +63,11 @@ export function TitleScreen({
 }: TitleScreenProps) {
   const level = computePlayerLevel(suiteStats.totalXP);
   const dailyDone = suiteStats.dailyCompletedDates.includes(getTodayDateKey());
-  const latestBadges = BADGE_DEFS.filter((b) =>
-    suiteStats.unlockedAchievements.includes(b.id),
-  ).slice(-3);
+  const latestBadges = suiteStats.unlockedAchievements
+    .slice(-3)
+    .reverse()
+    .map((id) => BADGE_DEFS.find((badge) => badge.id === id))
+    .filter((badge): badge is (typeof BADGE_DEFS)[number] => Boolean(badge));
 
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden pb-28 flex flex-col">
@@ -111,6 +119,9 @@ export function TitleScreen({
                   ميزان العقل
                 </h1>
               </div>
+              <p className="text-sm font-semibold text-[#C4B5FD]">
+                أهلاً {userName.trim() || 'بك'}، هل أنت مستعد لتحدٍ جديد؟
+              </p>
               <p className="text-sm sm:text-base text-[#CBD5E1] leading-relaxed">
                 مكتبة تضم <strong className="text-white tabular-nums">{libraryTotalCount}</strong> سؤالاً ولغزاً قابلة للتوسع، مساعد صوتي سعودي، تحديات يومية، ومنافسة صديق على نفس الجهاز.
               </p>
@@ -133,6 +144,7 @@ export function TitleScreen({
                 >
                   <Calendar className="w-4 h-4 text-[#FBBF24]" />
                   <span>{dailyDone ? 'تحدي اليوم (مكتمل ✓)' : 'تحدي اليوم'}</span>
+                  <span className="text-[11px] tabular-nums" dir="ltr">{dailyCountdown}</span>
                 </button>
               </div>
             </div>
@@ -204,7 +216,7 @@ export function TitleScreen({
                 عرض التفاصيل
               </button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
               <div className="glass-subtle rounded-xl p-3">
                 <div className="text-[11px] text-[#94A3B8]">أعلى مؤشر</div>
                 <div className="font-display text-2xl font-bold text-[#C4B5FD] tabular-nums">{stats.bestIQ || 0}</div>
@@ -220,6 +232,10 @@ export function TitleScreen({
               <div className="glass-subtle rounded-xl p-3">
                 <div className="text-[11px] text-[#94A3B8]">العملات</div>
                 <div className="font-display text-2xl font-bold text-[#FBBF24] tabular-nums">{suiteStats.coins}</div>
+              </div>
+              <div className="glass-subtle rounded-xl p-3">
+                <div className="text-[11px] text-[#34D399]">دقة الإجابة</div>
+                <div className="font-display text-2xl font-bold text-[#6EE7B7] tabular-nums">{accuracy}%</div>
               </div>
             </div>
             <div>
@@ -290,7 +306,7 @@ export function TitleScreen({
             <div>
               <h3 className="font-display text-lg font-bold text-white">المكتبة الشاملة والتاريخ</h3>
               <p className="mt-1 text-xs text-[#CBD5E1] leading-relaxed">
-                9 تصنيفات منها 42 سؤالاً تاريخياً، بحث، فلاتر، جلب دفعات، وإضافة أسئلتك الخاصة.
+                9 تصنيفات منها 72 سؤالاً تاريخياً، بحث، فلاتر، جلب دفعات، وإضافة أسئلتك الخاصة.
               </p>
             </div>
           </button>
@@ -325,7 +341,7 @@ export function TitleScreen({
               <div className="w-11 h-11 rounded-xl bg-[#059669]/20 border border-[#34D399]/35 text-[#6EE7B7] flex items-center justify-center">
                 <HelpCircle className="w-5 h-5" />
               </div>
-              <span className="text-[11px] text-[#6EE7B7] tabular-nums">50 لغزاً · 5 فئات</span>
+              <span className="text-[11px] text-[#6EE7B7] tabular-nums">65 لغزاً · 5 فئات</span>
             </div>
             <div>
               <h3 className="font-display text-lg font-bold text-white">لعبة من أنا؟</h3>
