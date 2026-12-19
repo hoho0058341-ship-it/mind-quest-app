@@ -431,18 +431,11 @@ export function SpatialPromptVisual({ spatial }: { spatial: SpatialPuzzleSpec })
 
 export function BrandEmblem({ className = 'w-12 h-12' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="brand-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#7C3AED" />
-          <stop offset="100%" stopColor="#2563EB" />
-        </linearGradient>
-      </defs>
-      <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#brand-bg)" />
-      <rect x="14" y="14" width="15" height="15" rx="3.5" fill="#FFFFFF" />
-      <rect x="35" y="14" width="15" height="15" rx="3.5" fill="#C4B5FD" />
-      <rect x="14" y="35" width="15" height="15" rx="3.5" fill="#FBBF24" />
-      <polygon points="42.5,35 50,50 35,50" fill="#FFFFFF" />
-    </svg>
+    <img
+      src={`${import.meta.env.BASE_URL}mizan-logo.svg`}
+      className={className}
+      alt=""
+      aria-hidden="true"
+    />
   );
 }

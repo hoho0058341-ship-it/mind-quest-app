@@ -32,9 +32,14 @@ export interface FirasaQuestion {
   id: string;
   dimension: 'situations' | 'intuition' | 'observation' | 'expressions';
   prompt: string;
-  options: string[];
-  correctIndex: number;
+  options: FirasaOption[];
+  correctOptionId: string;
   explanation: string;
+}
+
+export interface FirasaOption {
+  id: string;
+  text: string;
 }
 
 export interface FirasaResult {

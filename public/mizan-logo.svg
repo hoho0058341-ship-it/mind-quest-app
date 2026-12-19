@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffe29a"/>
+      <stop offset=".52" stop-color="#d9a64d"/>
+      <stop offset="1" stop-color="#fff0bd"/>
+    </linearGradient>
+    <linearGradient id="brain" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#e879f9"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="492" height="492" rx="112" fill="#111a37"/>
+  <rect x="24" y="24" width="464" height="464" rx="100" fill="#111a37" stroke="#384765" stroke-width="5"/>
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 112v178m-98-158h196m-98-22v40m-10 0h20" stroke-width="14"/>
+    <path d="M158 132 104 224m54-92 54 92m-108 0h108c-9 30-28 44-54 44s-45-14-54-44Zm196-92-54 92m54-92 54 92m-108 0h108c-9 30-28 44-54 44s-45-14-54-44Z" stroke-width="8"/>
+    <circle cx="256" cy="96" r="13" fill="url(#gold)" stroke="none"/>
+    <path d="M256 289v23m-37 0h74l19 20H200l19-20Z" stroke-width="9"/>
+  </g>
+  <g fill="none" stroke="url(#brain)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M250 338c-13-25-49-25-62-4-26-8-51 9-51 35-22 8-30 34-18 53-13 22-4 49 19 58 2 25 28 40 51 30 16 22 49 23 67 3 19 20 52 19 68-3 23 10 49-5 51-30 23-9 32-36 19-58 12-19 4-45-18-53 0-26-25-43-51-35-13-21-49-21-62 4Z" fill="#6329b9" fill-opacity=".26" stroke-width="9"/>
+    <path d="M256 342v165m-8-137c-18-14-36-5-36 12 0 15 13 22 25 24-19 5-23 23-11 34m21-32c-24-4-35 11-29 26m-26-77c-16 7-20 23-12 36m-42 14c17-7 32 2 33 17m-28 40c18-4 31 8 31 23m49 20c-18 1-30-10-29-24m32-14c-19-2-29-13-27-27m-62-52c-11 13-9 28 2 38m110-79c18-14 36-5 36 12 0 15-13 22-25 24 19 5 23 23 11 34m-21-32c24-4 35 11 29 26m26-77c16 7 20 23 12 36m42 14c-17-7-32 2-33 17m28 40c-18-4-31 8-31 23m-49 20c18 1 30-10 29-24m-32-14c19-2 29-13 27-27m62-52c11 13 9 28-2 38" stroke-width="8"/>
+  </g>
+</svg>
