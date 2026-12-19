@@ -97,6 +97,30 @@ export const BADGE_DEFS: BadgeDef[] = [
     description: 'حقق 10 إجابات صحيحة متتالية.',
     accent: 'amber',
   },
+  {
+    id: 'self_explorer',
+    title: 'مستكشف الذات',
+    description: 'أكمل أحد اختبارات اكتشف شخصيتك.',
+    accent: 'violet',
+  },
+  {
+    id: 'firasa_sharp_eye',
+    title: 'عين ثاقبة',
+    description: 'حقق أداءً مميزاً في الملاحظة والتفاصيل.',
+    accent: 'emerald',
+  },
+  {
+    id: 'firasa_golden_intuition',
+    title: 'حدس ذهبي',
+    description: 'حقق أداءً مميزاً في الحدس السريع.',
+    accent: 'amber',
+  },
+  {
+    id: 'firasa_advanced',
+    title: 'فراسة متقدمة',
+    description: 'حقق نتيجة عالية في اختبار الفراسة التدريبي.',
+    accent: 'blue',
+  },
 ];
 
 export const DOMAIN_LABELS: Record<keyof DomainScores, string> = {
