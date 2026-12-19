@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, Check, RotateCcw, Share2 } from 'lucide-react';
-import { FIRASA_DIMENSIONS, FIRASA_QUESTIONS } from './situations';
+import { createFirasaQuiz, FIRASA_DIMENSIONS } from './situations';
 import { scoreFirasa } from './scoring';
-import type { FirasaResult } from '../personality/types';
+import type { FirasaQuestion, FirasaResult } from '../personality/types';
 import { saveFirasaResult } from '../services/personalityStorage';
 import { shareText } from '../services/share';
 
@@ -12,6 +12,7 @@ interface FirasaPageProps {
 }
 
 const DIMENSIONS = Object.keys(FIRASA_DIMENSIONS) as (keyof typeof FIRASA_DIMENSIONS)[];
+const OPTION_LETTERS = ['أ', 'ب', 'ج', 'د'];
 const FIRASA_BADGE_IDS: Record<string, string> = {
   'عين ثاقبة': 'firasa_sharp_eye',
   'حدس ذهبي': 'firasa_golden_intuition',
@@ -19,14 +20,15 @@ const FIRASA_BADGE_IDS: Record<string, string> = {
 };
 
 export function FirasaPage({ onBack, onResult }: FirasaPageProps) {
+  const [questions, setQuestions] = useState<FirasaQuestion[]>(() => createFirasaQuiz());
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<number[]>([]);
+  const [answers, setAnswers] = useState<string[]>([]);
   const [showExplanation, setShowExplanation] = useState(false);
   const [result, setResult] = useState<FirasaResult | null>(null);
   const [notice, setNotice] = useState('');
-  const question = FIRASA_QUESTIONS[index];
-  const complete = (answerList: number[]) => {
-    const nextResult = scoreFirasa(answerList);
+  const question = questions[index];
+  const complete = (answerList: string[]) => {
+    const nextResult = scoreFirasa(questions, answerList);
     try {
       saveFirasaResult(nextResult);
     } catch {
@@ -36,7 +38,7 @@ export function FirasaPage({ onBack, onResult }: FirasaPageProps) {
     onResult(nextResult);
   };
 
-  const selectAnswer = (answer: number) => {
+  const selectAnswer = (answer: string) => {
     if (showExplanation || result) return;
     const nextAnswers = [...answers, answer];
     setAnswers(nextAnswers);
@@ -44,7 +46,7 @@ export function FirasaPage({ onBack, onResult }: FirasaPageProps) {
   };
 
   const nextQuestion = () => {
-    if (index + 1 === FIRASA_QUESTIONS.length) {
+    if (index + 1 === questions.length) {
       complete(answers);
       return;
     }
@@ -54,6 +56,7 @@ export function FirasaPage({ onBack, onResult }: FirasaPageProps) {
 
   const restart = () => {
     setIndex(0);
+    setQuestions(createFirasaQuiz());
     setAnswers([]);
     setResult(null);
     setShowExplanation(false);
@@ -91,16 +94,17 @@ export function FirasaPage({ onBack, onResult }: FirasaPageProps) {
         {!result && (
           <section className="glass-panel rounded-2xl p-5 sm:p-7">
             <div className="flex items-center justify-between gap-3 text-xs text-[#CBD5E1]">
-              <span>{FIRASA_DIMENSIONS[question.dimension]}</span><span>{index + 1} / {FIRASA_QUESTIONS.length}</span>
+              <span>{FIRASA_DIMENSIONS[question.dimension]}</span><span>{index + 1} / {questions.length}</span>
             </div>
-            <div className="mt-3 h-2 rounded-full bg-white/10" role="progressbar" aria-valuenow={index + 1} aria-valuemin={0} aria-valuemax={FIRASA_QUESTIONS.length}>
-              <div className="h-full rounded-full bg-gradient-to-l from-[#8B5CF6] to-[#3B82F6]" style={{ width: `${((index + 1) / FIRASA_QUESTIONS.length) * 100}%` }} />
+            <div className="mt-3 h-2 rounded-full bg-white/10" role="progressbar" aria-valuenow={index + 1} aria-valuemin={0} aria-valuemax={questions.length}>
+              <div className="h-full rounded-full bg-gradient-to-l from-[#8B5CF6] to-[#3B82F6]" style={{ width: `${((index + 1) / questions.length) * 100}%` }} />
             </div>
             <h2 className="mt-7 font-display text-xl font-bold leading-8 text-white">{question.prompt}</h2>
             <div className="mt-5 grid gap-2">
               {question.options.map((option, optionIndex) => (
-                <button key={`${question.id}-${optionIndex}`} type="button" disabled={showExplanation} onClick={() => selectAnswer(optionIndex)} className="min-h-12 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-right text-sm text-[#E2E8F0] hover:border-[#8B5CF6]/60 hover:bg-[#7C3AED]/15 disabled:cursor-default disabled:opacity-70">
-                  {option}
+                <button key={option.id} type="button" disabled={showExplanation} onClick={() => selectAnswer(option.id)} className="min-h-12 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-right text-sm text-[#E2E8F0] hover:border-[#8B5CF6]/60 hover:bg-[#7C3AED]/15 disabled:cursor-default disabled:opacity-70">
+                  <span className="ml-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-[#C4B5FD]">{OPTION_LETTERS[optionIndex]}</span>
+                  {option.text}
                 </button>
               ))}
             </div>
@@ -109,7 +113,7 @@ export function FirasaPage({ onBack, onResult }: FirasaPageProps) {
                 <div className="flex items-center gap-2 text-sm font-bold text-[#6EE7B7]"><Check className="w-4 h-4" /> تفسير موجز</div>
                 <p className="mt-2 text-sm leading-6 text-[#CBD5E1]">{question.explanation}</p>
                 <button type="button" onClick={nextQuestion} className="mt-4 min-h-11 rounded-xl bg-[#7C3AED] px-5 text-sm font-bold text-white">
-                  {index + 1 === FIRASA_QUESTIONS.length ? 'عرض النتيجة' : 'السؤال التالي'}
+                  {index + 1 === questions.length ? 'عرض النتيجة' : 'السؤال التالي'}
                 </button>
               </div>
             )}

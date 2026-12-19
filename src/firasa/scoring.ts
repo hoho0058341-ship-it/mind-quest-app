@@ -1,12 +1,15 @@
-import { FIRASA_DIMENSIONS, FIRASA_QUESTIONS } from './situations';
+import { FIRASA_DIMENSIONS } from './situations';
 import type { FirasaQuestion, FirasaResult } from '../personality/types';
 
-export function scoreFirasa(answers: readonly number[]): FirasaResult {
-  if (answers.length !== FIRASA_QUESTIONS.length) {
-    throw new Error(`فراسة requires ${FIRASA_QUESTIONS.length} answers.`);
+export function scoreFirasa(
+  questions: readonly FirasaQuestion[],
+  answers: readonly string[],
+): FirasaResult {
+  if (answers.length !== questions.length) {
+    throw new Error(`فراسة requires ${questions.length} answers.`);
   }
-  if (answers.some((answer) => !Number.isInteger(answer) || answer < 0 || answer > 3)) {
-    throw new Error('فراسة answers must be option indexes from 0 to 3.');
+  if (questions.some((question, index) => !question.options.some((option) => option.id === answers[index]))) {
+    throw new Error('فراسة answers must match an option id for each question.');
   }
 
   const dimensions: FirasaResult['dimensions'] = {
@@ -22,9 +25,9 @@ export function scoreFirasa(answers: readonly number[]): FirasaResult {
     expressions: 0,
   };
 
-  FIRASA_QUESTIONS.forEach((question, index) => {
+  questions.forEach((question, index) => {
     totals[question.dimension] += 1;
-    if (answers[index] === question.correctIndex) dimensions[question.dimension] += 1;
+    if (answers[index] === question.correctOptionId) dimensions[question.dimension] += 1;
   });
   (Object.keys(dimensions) as FirasaQuestion['dimension'][]).forEach((dimension) => {
     dimensions[dimension] = Math.round((dimensions[dimension] / totals[dimension]) * 100);

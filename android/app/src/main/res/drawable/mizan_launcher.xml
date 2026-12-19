@@ -1,0 +1,34 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:fillColor="#111A37"
+        android:pathData="M122,10h268a112,112 0,0 1,112 112v268a112,112 0,0 1,-112 112h-268a112,112 0,0 1,-112 -112v-268a112,112 0,0 1,112 -112z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M124,26h264a98,98 0,0 1,98 98v264a98,98 0,0 1,-98 98h-264a98,98 0,0 1,-98 -98v-264a98,98 0,0 1,98 -98z"
+        android:strokeColor="#384765"
+        android:strokeWidth="5" />
+    <path
+        android:fillColor="#D9A64D"
+        android:pathData="M148,125h216a8,8 0,0 1,0 16h-216a8,8 0,0 1,0 -16zM246,122h20v185h-20zM246,106h20v17h-20zM218,299h76l20,22h-116zM237,319h38v20h-38z" />
+    <path
+        android:fillColor="#D9A64D"
+        android:pathData="M153,138l-51,86h10l48,-82zM163,142l47,82h10l-52,-91zM99,224h112c-8,28 -27,43 -56,43s-48,-15 -56,-43zM354,138l-51,86h10l48,-82zM364,142l47,82h10l-52,-91zM300,224h112c-8,28 -27,43 -56,43s-48,-15 -56,-43z" />
+    <path
+        android:fillColor="#FFE29A"
+        android:pathData="M256,77a19,19 0,1 0,0 38a19,19 0,1 0,0 -38z" />
+    <path
+        android:fillColor="#6329B9"
+        android:fillAlpha="0.72"
+        android:pathData="M250,347c-16,-23 -47,-22 -59,-3c-24,-7 -46,9 -46,33c-21,8 -27,32 -16,49c-12,20 -3,44 18,52c2,23 25,36 46,27c15,20 44,21 62,3c18,18 47,17 62,-3c21,9 44,-4 46,-27c21,-8 30,-32 18,-52c11,-17 5,-41 -16,-49c0,-24 -22,-40 -46,-33c-12,-19 -43,-20 -59,3z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D879F8"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M256,348v139M248,365c-18,-13 -34,-4 -34,11c0,14 12,20 23,23c-17,5 -21,21 -10,31m21,-29c-21,-4 -31,10 -26,24m-24,-71c-14,6 -18,20 -11,32m-38,13c15,-6 29,2 30,16m-25,36c16,-3 28,7 28,21m44,19c-17,1 -27,-9 -26,-21m29,-13c-17,-2 -26,-12 -24,-25m-56,-47c-10,12 -8,25 2,34m106,-77c18,-13 34,-4 34,11c0,14 -12,20 -23,23c17,5 21,21 10,31m-21,-29c21,-4 31,10 26,24m24,-71c14,6 18,20 11,32m38,13c-15,-6 -29,2 -30,16m25,36c-16,-3 -28,7 -28,21m-44,19c17,1 27,-9 26,-21m-29,-13c17,-2 26,-12 24,-25m56,-47c10,12 8,25 -2,34" />
+</vector>
