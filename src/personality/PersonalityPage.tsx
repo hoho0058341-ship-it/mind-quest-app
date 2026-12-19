@@ -37,7 +37,8 @@ export function PersonalityPage({ onBack, onResult }: PersonalityPageProps) {
 
   const answer = (value: string) => {
     if (!test || !question) return;
-    const nextAnswers = [...answers, value];
+    const nextAnswers = [...answers];
+    nextAnswers[index] = value;
     setAnswers(nextAnswers);
     if (index + 1 < test.questions.length) {
       setIndex(index + 1);
@@ -103,13 +104,13 @@ export function PersonalityPage({ onBack, onResult }: PersonalityPageProps) {
             <h2 className="mt-7 font-display text-xl font-bold text-white">{question.prompt}</h2>
             <div className="mt-5 grid gap-2">
               {question.options.map((option) => (
-                <button key={option.value} type="button" onClick={() => answer(option.value)} className="min-h-12 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-right text-sm text-[#E2E8F0] hover:border-[#8B5CF6]/60 hover:bg-[#7C3AED]/15">
+                <button key={option.value} type="button" onClick={() => answer(option.value)} aria-pressed={answers[index] === option.value} className={`min-h-12 rounded-xl border px-4 py-3 text-right text-sm text-[#E2E8F0] hover:border-[#8B5CF6]/60 hover:bg-[#7C3AED]/15 ${answers[index] === option.value ? 'border-[#8B5CF6] bg-[#7C3AED]/20' : 'border-white/10 bg-white/5'}`}>
                   {option.label}
                 </button>
               ))}
             </div>
             {index > 0 && (
-              <button type="button" onClick={() => { setAnswers(answers.slice(0, -1)); setIndex(index - 1); }} className="mt-4 text-xs text-[#94A3B8] hover:text-white">السؤال السابق</button>
+              <button type="button" onClick={() => setIndex(index - 1)} className="mt-4 text-xs text-[#94A3B8] hover:text-white">السؤال السابق</button>
             )}
           </section>
         )}

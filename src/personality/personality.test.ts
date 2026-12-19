@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { scorePersonalityTest } from './scoring';
 import { PERSONALITY_TESTS } from './tests';
 
-test('four personality assessments have the requested lengths and unique questions', () => {
+test('four personality assessments have the requested lengths and question-specific options', () => {
   assert.deepEqual(
     PERSONALITY_TESTS.map((item) => [item.id, item.questions.length]),
     [
@@ -16,8 +16,43 @@ test('four personality assessments have the requested lengths and unique questio
   for (const assessment of PERSONALITY_TESTS) {
     assert.equal(new Set(assessment.questions.map((question) => question.id)).size, assessment.questions.length);
     assert.equal(new Set(assessment.questions.map((question) => question.prompt)).size, assessment.questions.length);
-    assert.ok(assessment.questions.every((question) => question.options.length >= 2));
+    const expectedOptions = {
+      mbti: 2,
+      'love-languages': 5,
+      'thinking-style': 4,
+      calmness: 5,
+    }[assessment.id];
+    const expectedValues = {
+      mbti: ['left', 'right'],
+      'love-languages': ['words', 'time', 'gifts', 'acts', 'touch'],
+      'thinking-style': ['analytical', 'creative', 'practical', 'social'],
+      calmness: ['1', '2', '3', '4', '5'],
+    }[assessment.id];
+    for (const question of assessment.questions) {
+      assert.equal(question.options.length, expectedOptions, `${assessment.id}: ${question.prompt}`);
+      assert.ok(question.options.every((option) => option.label.trim() && option.value.trim()), `${question.id} has an empty option`);
+      assert.equal(new Set(question.options.map((option) => option.value)).size, expectedOptions, `${question.id} has duplicate option values`);
+      assert.deepEqual(
+        [...question.options.map((option) => option.value)].sort(),
+        [...expectedValues].sort(),
+        `${question.id} contains an option that does not belong to its assessment`,
+      );
+    }
   }
+  for (const id of ['love-languages', 'thinking-style'] as const) {
+    const assessment = PERSONALITY_TESTS.find((item) => item.id === id)!;
+    assert.ok(
+      new Set(
+        assessment.questions.map((question) => question.options.map((option) => option.label).join('|')),
+      ).size > 1,
+      `${id} must use question-specific option sets`,
+    );
+  }
+  const projectQuestion = PERSONALITY_TESTS.find((item) => item.id === 'thinking-style')?.questions[1];
+  assert.deepEqual(
+    projectQuestion?.options.map((option) => option.label),
+    ['تحليل المعطيات ومراجعة التفاصيل', 'اقتراح أفكار واتجاهات جديدة', 'تنظيم التنفيذ وإنجاز المهام', 'تيسير التعاون وتبادل الآراء'],
+  );
 });
 
 test('personality scoring returns a complete result for every test', () => {
