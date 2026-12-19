@@ -4,12 +4,17 @@ import { formatSecondsArabic } from '../game/engine';
 import { BADGE_DEFS, DOMAIN_LABELS } from '../game/iqProfile';
 import { computePlayerLevel, type SuiteStats } from '../game/suite';
 import type { PersistedStats } from '../game/types';
+import type { FirasaResult, PersonalityResult } from '../personality/types';
 
 interface InsightsModalProps {
   iqStats: PersistedStats;
   suiteStats: SuiteStats;
+  personalityResults: PersonalityResult[];
+  firasaResults: FirasaResult[];
   asPage?: boolean;
   onClose: () => void;
+  onOpenPersonality: () => void;
+  onOpenFirasa: () => void;
   onClearAll: () => void;
   onClearMistake: (id: string) => void;
 }
@@ -17,12 +22,16 @@ interface InsightsModalProps {
 export function InsightsModal({
   iqStats,
   suiteStats,
+  personalityResults,
+  firasaResults,
   asPage = false,
   onClose,
+  onOpenPersonality,
+  onOpenFirasa,
   onClearAll,
   onClearMistake,
 }: InsightsModalProps) {
-  const [tab, setTab] = useState<'achievements' | 'mistakes' | 'history'>('achievements');
+  const [tab, setTab] = useState<'profile' | 'achievements' | 'mistakes' | 'history'>('profile');
   const [confirmClear, setConfirmClear] = useState(false);
   const level = computePlayerLevel(suiteStats.totalXP);
   const totalAnswers = iqStats.history.reduce((sum, item) => sum + item.totalQuestions, 0);
@@ -166,6 +175,7 @@ export function InsightsModal({
       <div className="mt-5 flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10">
         {(
           [
+            { id: 'profile', label: 'ملفك الشخصي' },
             { id: 'achievements', label: `الأوسمة (${suiteStats.unlockedAchievements.length} من ${BADGE_DEFS.length})` },
             { id: 'mistakes', label: `بنك الأخطاء (${suiteStats.mistakes.length})` },
             { id: 'history', label: `السجل (${iqStats.history.length})` },
@@ -185,6 +195,45 @@ export function InsightsModal({
           </button>
         ))}
       </div>
+
+      {tab === 'profile' && (
+        <section className="mt-5 space-y-4" aria-label="ملفك الشخصي">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={onOpenPersonality} className="min-h-10 rounded-xl bg-[#7C3AED] px-4 text-xs font-bold text-white">اختبارات الشخصية</button>
+            <button type="button" onClick={onOpenFirasa} className="min-h-10 rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-semibold text-white">اختبار فراسة</button>
+          </div>
+          <div className="glass-subtle rounded-xl p-4">
+            <h3 className="font-display font-bold text-white">آخر نتائج الشخصية</h3>
+            {personalityResults.length === 0 ? (
+              <p className="mt-2 text-sm text-[#94A3B8]">لم تكمل اختبارات شخصية بعد.</p>
+            ) : (
+              <div className="mt-2 divide-y divide-white/10">
+                {personalityResults.slice(0, 5).map((result) => (
+                  <div key={result.id} className="flex items-center justify-between gap-3 py-3">
+                    <div><div className="text-sm font-semibold text-white">{result.title}</div><div className="text-xs text-[#94A3B8]">{new Date(result.completedAt).toLocaleDateString('ar')}</div></div>
+                    <div className="text-sm font-bold text-[#C4B5FD]">{result.result}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="glass-subtle rounded-xl p-4">
+            <h3 className="font-display font-bold text-white">آخر نتائج الفراسة</h3>
+            {firasaResults.length === 0 ? (
+              <p className="mt-2 text-sm text-[#94A3B8]">لم تكمل اختبار الفراسة بعد.</p>
+            ) : (
+              <div className="mt-2 divide-y divide-white/10">
+                {firasaResults.slice(0, 5).map((result) => (
+                  <div key={result.id} className="flex items-center justify-between gap-3 py-3">
+                    <div><div className="text-sm font-semibold text-white">{result.classification}</div><div className="text-xs text-[#94A3B8]">{new Date(result.completedAt).toLocaleDateString('ar')}</div></div>
+                    <div className="text-sm font-bold text-[#6EE7B7]">{result.score}/100</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {tab === 'achievements' && (
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">

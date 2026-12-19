@@ -5,10 +5,12 @@ import {
   Brain,
   Calendar,
   Coins,
+  Eye,
   Flame,
   HelpCircle,
   Puzzle,
   ShoppingBag,
+  Sparkles,
   Trophy,
   Users,
 } from 'lucide-react';
@@ -39,6 +41,8 @@ interface TitleScreenProps {
   onOpenFriend: () => void;
   onOpenShop: () => void;
   onOpenInsights: () => void;
+  onOpenPersonality: () => void;
+  onOpenFirasa: () => void;
 }
 
 export function TitleScreen({
@@ -60,6 +64,8 @@ export function TitleScreen({
   onOpenFriend,
   onOpenShop,
   onOpenInsights,
+  onOpenPersonality,
+  onOpenFirasa,
 }: TitleScreenProps) {
   const level = computePlayerLevel(suiteStats.totalXP);
   const dailyDone = suiteStats.dailyCompletedDates.includes(getTodayDateKey());
@@ -291,6 +297,44 @@ export function TitleScreen({
 
         {/* Play & Explore Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <button
+            type="button"
+            onClick={onOpenPersonality}
+            className="glass-panel rounded-2xl p-5 text-right hover:border-[#8B5CF6]/50 transition-all flex flex-col gap-3 cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <div className="w-11 h-11 rounded-xl bg-[#7C3AED]/20 border border-[#8B5CF6]/35 text-[#C4B5FD] flex items-center justify-center">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] text-[#A78BFA]">4 اختبارات</span>
+            </div>
+            <div>
+              <h3 className="font-display text-lg font-bold text-white">اكتشف شخصيتك</h3>
+              <p className="mt-1 text-xs text-[#CBD5E1] leading-relaxed">
+                استكشف تفضيلاتك في الشخصية ولغات الحب والتفكير والهدوء.
+              </p>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenFirasa}
+            className="glass-panel rounded-2xl p-5 text-right hover:border-[#60A5FA]/50 transition-all flex flex-col gap-3 cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <div className="w-11 h-11 rounded-xl bg-[#2563EB]/20 border border-[#3B82F6]/35 text-[#93C5FD] flex items-center justify-center">
+                <Eye className="w-5 h-5" />
+              </div>
+              <span className="text-[11px] text-[#93C5FD]">30 سؤالاً</span>
+            </div>
+            <div>
+              <h3 className="font-display text-lg font-bold text-white">فراسة</h3>
+              <p className="mt-1 text-xs text-[#CBD5E1] leading-relaxed">
+                تدريب ترفيهي على قراءة المواقف والحدس وملاحظة التفاصيل.
+              </p>
+            </div>
+          </button>
+
           <button
             type="button"
             data-open-library="true"

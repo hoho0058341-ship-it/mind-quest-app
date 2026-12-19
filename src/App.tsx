@@ -5,6 +5,8 @@ import { ChallengeHub } from './components/ChallengeHub';
 import { CoachBanner } from './components/CoachBanner';
 import { ConfettiCanvas } from './components/ConfettiCanvas';
 import { FriendChallengeView } from './components/FriendChallengeView';
+import { FirasaPage, FIRASA_BADGE_IDS } from './firasa/FirasaPage';
+import { PersonalityPage } from './personality/PersonalityPage';
 import { GameHud } from './components/GameHud';
 import { InsightsModal } from './components/InsightsDrawer';
 import { LibraryView } from './components/LibraryView';
@@ -72,6 +74,12 @@ import {
   saveProgressSnapshot,
 } from './services/storage';
 import {
+  clearPersonalityResults,
+  loadFirasaResults,
+  loadPersonalityResults,
+} from './services/personalityStorage';
+import type { FirasaResult, PersonalityResult } from './personality/types';
+import {
   DEFAULT_VOICE_SETTINGS,
   buildResultSpeechText,
   speakArabic,
@@ -99,7 +107,9 @@ type ActiveSection =
   | 'iq'
   | 'lab'
   | 'whoami'
-  | 'challenge';
+  | 'challenge'
+  | 'personality'
+  | 'firasa';
 
 function loadVoiceSettings(): VoiceSettings {
   try {
@@ -191,6 +201,10 @@ export default function App() {
   });
   const [stats, setStats] = useState<PersistedStats>(() => loadPersistedStats());
   const [suiteStats, setSuiteStats] = useState<SuiteStats>(() => loadSuiteStats());
+  const [personalityResults, setPersonalityResults] = useState<PersonalityResult[]>(
+    () => loadPersonalityResults(),
+  );
+  const [firasaResults, setFirasaResults] = useState<FirasaResult[]>(() => loadFirasaResults());
   const [runSummary, setRunSummary] = useState<GameRunSummary | null>(null);
   const [dailyCountdown, setDailyCountdown] = useState(
     () => getNextDailyCountdown().formatted,
@@ -727,10 +741,13 @@ export default function App() {
     savePersistedStats(DEFAULT_STATS);
     saveSuiteStats(DEFAULT_SUITE_STATS);
     saveCustomQuestions([]);
+    clearPersonalityResults();
     const usage = resetQuestionUsage();
     usedQuestionIdsRef.current = usage.usedQuestionIds;
     setStats(DEFAULT_STATS);
     setSuiteStats(DEFAULT_SUITE_STATS);
+    setPersonalityResults([]);
+    setFirasaResults([]);
     setCustomQuestions([]);
     setUsedQuestionIds(usage.usedQuestionIds);
     setUsageStartedAt(usage.startedAt);
@@ -1041,6 +1058,14 @@ export default function App() {
           setSection('stats');
           soundEngine.playClick();
         }}
+        onOpenPersonality={() => {
+          setSection('personality');
+          soundEngine.playClick();
+        }}
+        onOpenFirasa={() => {
+          setSection('firasa');
+          soundEngine.playClick();
+        }}
       />
     );
   } else if (section === 'library') {
@@ -1107,8 +1132,12 @@ export default function App() {
       <InsightsModal
         iqStats={stats}
         suiteStats={suiteStats}
+        personalityResults={personalityResults}
+        firasaResults={firasaResults}
         asPage
         onClose={handleReturnHome}
+        onOpenPersonality={() => setSection('personality')}
+        onOpenFirasa={() => setSection('firasa')}
         onClearAll={handleClearAll}
         onClearMistake={(id) =>
           updateSuite((prev) => ({
@@ -1116,6 +1145,37 @@ export default function App() {
             mistakes: prev.mistakes.filter((m) => m.id !== id),
           }))
         }
+      />
+    );
+  } else if (section === 'personality') {
+    viewContent = (
+      <PersonalityPage
+        onBack={handleReturnHome}
+        onResult={(result) => {
+          setPersonalityResults((previous) => [result, ...previous].slice(0, 100));
+          updateSuite((previous) => ({
+            ...previous,
+            unlockedAchievements: [...new Set([...previous.unlockedAchievements, 'self_explorer'])],
+          }));
+        }}
+      />
+    );
+  } else if (section === 'firasa') {
+    viewContent = (
+      <FirasaPage
+        onBack={handleReturnHome}
+        onResult={(result) => {
+          setFirasaResults((previous) => [result, ...previous].slice(0, 100));
+          const earned = result.badges
+            .map((badge) => FIRASA_BADGE_IDS[badge])
+            .filter((badgeId): badgeId is string => Boolean(badgeId));
+          if (earned.length > 0) {
+            updateSuite((previous) => ({
+              ...previous,
+              unlockedAchievements: [...new Set([...previous.unlockedAchievements, ...earned])],
+            }));
+          }
+        }}
       />
     );
   } else if (section === 'settings') {
