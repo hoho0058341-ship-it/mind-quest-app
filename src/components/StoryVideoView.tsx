@@ -13,12 +13,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import s1Img from '../assets/images/yamaguchi_s1_solo_1797740880827.jpg';
-import s2Img from '../assets/images/yamaguchi_s2_farewell_1797740858867.jpg';
-import s3Img from '../assets/images/yamaguchi_s3_blast_1797740860172.jpg';
-import s4Img from '../assets/images/yamaguchi_s4_train_1797740860328.jpg';
-import s5Img from '../assets/images/yamaguchi_s5_nagasaki_1797740859423.jpg';
-import s6Img from '../assets/images/yamaguchi_s6_legacy_1797740861808.jpg';
+import ericCover from '../assets/images/eric_hirsch_story.svg';
 
 export interface StorySubtitleCue {
   start: number;
@@ -37,101 +32,107 @@ export interface StoryScene {
   cues: StorySubtitleCue[];
 }
 
-export const YAMAGUCHI_STORY_SCENES: StoryScene[] = [
+export const ERIC_HIRSCH_STORY_SCENES: StoryScene[] = [
   {
     id: 1,
-    title: 'رجل واحد وقنبلتان',
-    dateLabel: '6 أغسطس 1945',
+    title: 'ليلة الوصول',
+    dateLabel: '1944',
     start: 0,
-    end: 20.73,
-    image: s1Img,
-    narration:
-      'في السادس من أغسطس، عام ألف وتسعمئة وخمسة وأربعين... وقف رجل على بعد ثلاثة كيلومترات من قنبلة ذرية... وبعد ثلاثة أيام... كان يقف في قلب قنبلة ثانية.',
+    end: 30,
+    image: ericCover,
+    narration: 'في عام ألف وتسعمئة وأربعة وأربعين فُتحت أبواب عربات الماشية في أوشفيتز. كان إريك هيرش في الرابعة عشرة فقط، نزل إلى أرضية صلبة وسط الثلوج. لم يكن يعلم أن هذه الليلة ستقسم حياته إلى نصفين وأن خطوة واحدة نحو اليمين ستفصل بين الحياة والموت.',
     cues: [
-      { start: 0, end: 6.8, text: 'في السادس من أغسطس، عام ألف وتسعمئة وخمسة وأربعين...' },
-      { start: 6.8, end: 13.5, text: 'وقف رجل على بعد ثلاثة كيلومترات من قنبلة ذرية...' },
-      { start: 13.5, end: 20.73, text: 'وبعد ثلاثة أيام... كان يقف في قلب قنبلة ثانية.' },
+      { start: 0, end: 9, text: 'في عام ألف وتسعمئة وأربعة وأربعين فُتحت أبواب عربات الماشية في أوشفيتز.' },
+      { start: 9, end: 18, text: 'كان إريك هيرش في الرابعة عشرة فقط...' },
+      { start: 18, end: 30, text: 'لم يكن يعلم أن خطوة واحدة ستفصل بين الحياة والموت.' },
     ],
   },
   {
     id: 2,
-    title: 'صباح الوداع في هيروشيما',
-    dateLabel: 'مهمة عمل',
-    start: 20.73,
-    end: 38.15,
-    image: s2Img,
-    narration:
-      'تسوتومو ياماغوتشي، مهندس ياباني في الثلاثين من عمره. في ذلك الصباح، كان في مهمة عمل في مدينة هيروشيما. ودّع زوجته وطفله، وواعدهم أن يعود بعد أيام.',
+    title: 'حياة قبل الجحيم',
+    dateLabel: '1939',
+    start: 30,
+    end: 75,
+    image: ericCover,
+    narration: 'وُلد إريك في بلدة صغيرة في بولندا. كان طفلاً عادياً يحب الحساب ومساعدة والده في الدكان. وبعد عام ألف وتسعمئة وتسعة وثلاثين، بدأت القوانين تُجبر اليهود على ارتداء نجمة صفراء، واختفت الأصوات المألوفة واحداً تلو الآخر، حتى جاء قرار الترحيل إلى الشرق.',
     cues: [
-      { start: 20.73, end: 26.8, text: 'تسوتومو ياماغوتشي، مهندس ياباني في الثلاثين من عمره.' },
-      { start: 26.8, end: 32.5, text: 'في ذلك الصباح، كان في مهمة عمل في مدينة هيروشيما.' },
-      { start: 32.5, end: 38.15, text: 'ودّع زوجته وطفله، وواعدهم أن يعود بعد أيام.' },
+      { start: 30, end: 41, text: 'وُلد إريك هيرش في بلدة صغيرة في بولندا.' },
+      { start: 41, end: 55, text: 'كان طفلاً عادياً يحب الحساب ومساعدة والده في الدكان.' },
+      { start: 55, end: 75, text: 'في عام 1939 تغيّر كل شيء، وانتهت الحياة التي عرفها.' },
     ],
   },
   {
     id: 3,
-    title: 'انفجرت السماء',
-    dateLabel: 'الانفجار الأول',
-    start: 38.15,
-    end: 61.64,
-    image: s3Img,
-    narration:
-      'ثم... انفجرت السماء. طار ياماغوتشي من مكانه، وسقط في حقل. أصيب بحروق في وجهه وذراعيه، وفقد سمعه مؤقتاً. لم يكن يعرف ما الذي حدث... لكنه كان يعرف شيئاً واحداً: يجب أن يعود إلى بلدته... ناغازاكي.',
+    title: 'الرحلة إلى المجهول',
+    dateLabel: 'عربات الماشية',
+    start: 75,
+    end: 120,
+    image: ericCover,
+    narration: 'حُشدت عائلة هيرش مع مئات العائلات في عربات مغلقة، أيام بلا طعام أو ماء أو هواء. وعندما توقف القطار أخيراً، واجهتهم منصة مضاءة بالأضواء والكشافات والكلاب والجنود، أمام بوابة حديدية تحمل العبارة المروعة: العمل يحرركم.',
     cues: [
-      { start: 38.15, end: 43.2, text: 'ثم... انفجرت السماء.' },
-      { start: 43.2, end: 48.0, text: 'طار ياماغوتشي من مكانه، وسقط في حقل.' },
-      { start: 48.0, end: 53.5, text: 'أصيب بحروق في وجهه وذراعيه، وفقد سمعه مؤقتاً.' },
-      { start: 53.5, end: 61.64, text: 'لكنه كان يعرف شيئاً واحداً: يجب أن يعود إلى بلدته... ناغازاكي.' },
+      { start: 75, end: 88, text: 'حُشدت العائلة مع مئات الأسر في عربة واحدة مغلقة.' },
+      { start: 88, end: 103, text: 'مكثوا أياماً بلا طعام أو ماء أو هواء.' },
+      { start: 103, end: 120, text: 'فُتحت الأبواب أمام ضوء كاشف وبوابة حملت كذبة قاتلة.' },
     ],
   },
   {
     id: 4,
-    title: 'قطار العودة',
-    dateLabel: '7–8 أغسطس 1945',
-    start: 61.64,
-    end: 79.61,
-    image: s4Img,
-    narration:
-      'ركب القطار مع آلاف المصابين. وصل ناغازاكي في اليوم التالي، ودخل المستشفى. وفي الثامن من أغسطس، كان في مكتب شركته يشرح لمديره ما حدث... وفجأة... سمع صوتاً يعرفه.',
+    title: 'لحظة الاختيار',
+    dateLabel: 'منصة الوصول',
+    start: 120,
+    end: 165,
+    image: ericCover,
+    narration: 'على منصة الوصول تكوّن طابوران: طابور النساء والأطفال وطابور الرجال. وقف إريك بجانب والده، وفصل الضابط العائلة بالعصا وبلا عاطفة. صرخ في قلبه شيء لا يملك تفسيرا: اركض نحو اليمين. ترك يد والده وركض نحو خط الرجال. كان هذا الخط يقود إلى العمل القسري، والخط الآخر إلى غرف الغاز.',
     cues: [
-      { start: 61.64, end: 66.2, text: 'ركب القطار مع آلاف المصابين.' },
-      { start: 66.2, end: 71.2, text: 'وصل ناغازاكي في اليوم التالي، ودخل المستشفى.' },
-      { start: 71.2, end: 79.61, text: 'وفي الثامن من أغسطس، كان يشرح لمديره ما حدث... وفجأة... سمع صوتاً يعرفه.' },
+      { start: 120, end: 136, text: 'على المنصة كان الوقوف في طابورين؛ نساء وأطفال، ورجال.' },
+      { start: 136, end: 150, text: 'وقف إريك بجانب والده، ثم فصل الضابط العائلة ببرود.' },
+      { start: 150, end: 165, text: 'ترك يد والده وركض نحو اليمين. ونجا.' },
     ],
   },
   {
     id: 5,
-    title: 'القنبلة الثانية',
-    dateLabel: '9 أغسطس 1945',
-    start: 79.61,
-    end: 101.13,
-    image: s5Img,
-    narration:
-      'في التاسع من أغسطس، عام ألف وتسعمئة وخمسة وأربعين... انفجرت قنبلة ثانية فوق ناغازاكي. كان ياماغوتشي على بعد ثلاثة كيلومترات مرة أخرى. طار من مكانه للمرة الثانية، ونجا... للمرة الثانية.',
+    title: 'الحياة داخل الجحيم',
+    dateLabel: 'رقم ب–7608',
+    start: 165,
+    end: 200,
+    image: ericCover,
+    narration: 'في اليوم التالي وُشم الرقم ب 7608 على ذراعه، وفقد صورته الوحيدة لعائلته. أصبحت الملابس أكبر بخمسة مقاسات، واكتظت الثكنة بألف رجل في مساحة لا تكفي لمئة. قبل الفجر كانت الإحصاءات والجوع والبرد، لكن إريك قاوم.',
     cues: [
-      { start: 79.61, end: 87.2, text: 'في التاسع من أغسطس، عام ألف وتسعمئة وخمسة وأربعين... انفجرت قنبلة ثانية فوق ناغازاكي.' },
-      { start: 87.2, end: 93.8, text: 'كان ياماغوتشي على بعد ثلاثة كيلومترات مرة أخرى.' },
-      { start: 93.8, end: 101.13, text: 'طار من مكانه للمرة الثانية، ونجا... للمرة الثانية.' },
+      { start: 165, end: 178, text: 'وُشم على ذراعه الرقم ب 7608.' },
+      { start: 178, end: 190, text: 'فقد طفولته، وصورته الوحيدة لعائلته، وملابس بدت كبيرة عليه.' },
+      { start: 190, end: 200, text: 'كان الجوع موجوداً في داخله، لكنه بقي يقاوم.' },
     ],
   },
   {
     id: 6,
-    title: 'ما تبقى بعد النجاة',
-    dateLabel: 'حتى عام 2010',
-    start: 101.13,
-    end: 124.75,
-    image: s6Img,
-    narration:
-      'عاش ياماغوتشي حتى عام ألفين وعشرة، عن عمر يناهز ثلاثة وتسعين عاماً. أُطلق عليه اسم "الرجل الذي نجا من قنبلتين ذريتين". وكان يقول: "الأمر ليس عن النجاة... بل عن ما تبقى بعدها."',
+    title: 'المعركة نحو الحرية',
+    dateLabel: 'شتاء 1945',
+    start: 200,
+    end: 225,
+    image: ericCover,
+    narration: 'مع اقتراب القوات السوفيتية في شتاء عام ألف وتسعمئة وخمسة وأربعين، أُجبر الناجون على مسيرة الموت. كان إريك نحيلاً كالعود، لكنه ظل واقفاً. وفي أواخر يناير، دخلت القوات إلى المعسكر، فُتحت البوابات، وخرج إريك على قدميه حراً.',
     cues: [
-      { start: 101.13, end: 108.6, text: 'عاش ياماغوتشي حتى عام ألفين وعشرة، عن عمر يناهز ثلاثة وتسعين عاماً.' },
-      { start: 108.6, end: 115.6, text: 'أُطلق عليه اسم «الرجل الذي نجا من قنبلتين ذريتين».' },
-      { start: 115.6, end: 124.75, text: 'وكان يقول: «الأمر ليس عن النجاة... بل عن ما تبقى بعدها.»' },
+      { start: 200, end: 210, text: 'أُجبر الناجون على مسيرة الموت قرب نهاية الحرب.' },
+      { start: 210, end: 218, text: 'كان إريك نحيلاً كالعود، لكنه لم يسقط.' },
+      { start: 218, end: 225, text: 'في أواخر يناير خرج إريك من البوابات حراً.' },
+    ],
+  },
+  {
+    id: 7,
+    title: 'الحياة بعد النجاة',
+    dateLabel: 'حتى 2019',
+    start: 225,
+    end: 240,
+    image: ericCover,
+    narration: 'عاش إريك هيرش حتى عام ألفين وتسعة عشر عن عمر يناهز تسعين عاماً، وسافر حول العالم ليحكي للشباب ما حدث. كان يقول: أنا لم أنجو لأنني كنت أقوى، بل لأنني اتخذت قراراً في جزء من الثانية، وأي قرار يمكن أن يغير كل شيء.',
+    cues: [
+      { start: 225, end: 232, text: 'عاش إريك حتى عام ألفين وتسعة عشر.' },
+      { start: 232, end: 240, text: 'وسافر ليحكي للشباب أن قراراً واحداً قد يغيّر كل شيء.' },
     ],
   },
 ];
 
-const TOTAL_FALLBACK_DURATION = 124.75;
+const TOTAL_FALLBACK_DURATION = 240;
 
 function formatTime(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds));
@@ -157,7 +158,6 @@ export function StoryVideoView({ onHome }: StoryVideoViewProps) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(TOTAL_FALLBACK_DURATION);
 
-  const videoSrc = `${import.meta.env.BASE_URL}story/yamaguchi_story.mp4`;
 
   useEffect(() => {
     const onFsChange = () => {
@@ -167,13 +167,27 @@ export function StoryVideoView({ onHome }: StoryVideoViewProps) {
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
+  useEffect(() => {
+    if (!isPlaying) return;
+    const timer = window.setInterval(() => {
+      setCurrentTime((time) => {
+        if (time >= duration) {
+          setIsPlaying(false);
+          return duration;
+        }
+        return Math.min(duration, time + 0.25);
+      });
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [duration, isPlaying]);
+
   const activeScene = useMemo(() => {
-    for (let i = YAMAGUCHI_STORY_SCENES.length - 1; i >= 0; i -= 1) {
-      if (currentTime >= YAMAGUCHI_STORY_SCENES[i].start) {
-        return YAMAGUCHI_STORY_SCENES[i];
+    for (let i = ERIC_HIRSCH_STORY_SCENES.length - 1; i >= 0; i -= 1) {
+      if (currentTime >= ERIC_HIRSCH_STORY_SCENES[i].start) {
+        return ERIC_HIRSCH_STORY_SCENES[i];
       }
     }
-    return YAMAGUCHI_STORY_SCENES[0];
+    return ERIC_HIRSCH_STORY_SCENES[0];
   }, [currentTime]);
 
   const activeSubtitle = useMemo(() => {
@@ -186,38 +200,23 @@ export function StoryVideoView({ onHome }: StoryVideoViewProps) {
   }, [activeScene, currentTime]);
 
   const togglePlay = () => {
-    const el = videoRef.current;
-    if (!el) return;
-    if (el.paused || el.ended) {
-      if (el.ended) el.currentTime = 0;
-      void el.play();
-    } else {
-      el.pause();
-    }
+    if (currentTime >= duration) setCurrentTime(0);
+    setIsPlaying((playing) => !playing);
   };
 
   const handleSeek = (nextTime: number) => {
-    const el = videoRef.current;
-    if (!el) return;
     const clamped = Math.max(0, Math.min(duration || TOTAL_FALLBACK_DURATION, nextTime));
-    el.currentTime = clamped;
     setCurrentTime(clamped);
   };
 
   const handleJumpScene = (scene: StoryScene) => {
-    const el = videoRef.current;
-    if (!el) return;
-    el.currentTime = scene.start + 0.05;
     setCurrentTime(scene.start + 0.05);
-    void el.play();
+    setIsPlaying(true);
   };
 
   const handleReplay = () => {
-    const el = videoRef.current;
-    if (!el) return;
-    el.currentTime = 0;
     setCurrentTime(0);
-    void el.play();
+    setIsPlaying(true);
   };
 
   const toggleMute = () => {
@@ -272,19 +271,19 @@ export function StoryVideoView({ onHome }: StoryVideoViewProps) {
               <span>فيلم أنيميشن وثائقي · بصوت عربي</span>
             </div>
             <h1 className="font-display text-lg sm:text-xl font-bold text-white">
-              الرجل الذي نجا من قنبلتين ذريتين — تسوتومو ياماغوتشي
+              الركض نحو خط الرجال — نجاة إريك هيرش
             </h1>
           </div>
         </div>
 
         <a
-          href={videoSrc}
-          download="tsutomu-yamaguchi-story-ar.mp4"
+          href={`${import.meta.env.BASE_URL}story/eric-hirsch-story-ar.txt`}
+          download="eric-hirsch-story-ar.txt"
           data-download-video="true"
           className="min-h-[42px] px-4 rounded-xl bg-gradient-to-l from-[#7C3AED] to-[#2563EB] hover:opacity-95 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 whitespace-nowrap shadow-lg shadow-violet-950/40"
         >
           <Download className="w-4 h-4" />
-          <span>تحميل الفيديو (MP4)</span>
+          <span>تحميل نص الإنتاج</span>
         </a>
       </header>
 
@@ -295,22 +294,10 @@ export function StoryVideoView({ onHome }: StoryVideoViewProps) {
           className="glass-panel rounded-2xl overflow-hidden border border-white/15 shadow-2xl shadow-black/50 bg-[#050811]"
         >
           <div className="relative aspect-video w-full bg-black overflow-hidden">
-            <video
-              ref={videoRef}
-              src={videoSrc}
-              poster={s1Img}
-              playsInline
-              preload="metadata"
+            <img
+              src={activeScene.image}
+              alt={activeScene.title}
               onClick={togglePlay}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              onEnded={() => setIsPlaying(false)}
-              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-              onLoadedMetadata={(e) => {
-                if (Number.isFinite(e.currentTarget.duration) && e.currentTarget.duration > 0) {
-                  setDuration(e.currentTarget.duration);
-                }
-              }}
               className="w-full h-full object-cover cursor-pointer"
             />
 
@@ -359,7 +346,7 @@ export function StoryVideoView({ onHome }: StoryVideoViewProps) {
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
-              {YAMAGUCHI_STORY_SCENES.slice(1).map((scene) => {
+              {ERIC_HIRSCH_STORY_SCENES.slice(1).map((scene) => {
                 const leftPct = (scene.start / Math.max(1, duration)) * 100;
                 return (
                   <span
@@ -456,7 +443,7 @@ export function StoryVideoView({ onHome }: StoryVideoViewProps) {
         <section aria-label="مشاهد القصة" className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-base sm:text-lg font-bold text-white">
-              فصول القصة (6 مشاهد أنيميشن)
+              فصول القصة (7 مشاهد أنيميشن)
             </h2>
             <button
               type="button"
@@ -469,7 +456,7 @@ export function StoryVideoView({ onHome }: StoryVideoViewProps) {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-            {YAMAGUCHI_STORY_SCENES.map((scene) => {
+            {ERIC_HIRSCH_STORY_SCENES.map((scene) => {
               const isCurrent = activeScene.id === scene.id;
               return (
                 <button
@@ -512,7 +499,7 @@ export function StoryVideoView({ onHome }: StoryVideoViewProps) {
           <section className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4 animate-panel-enter">
             <h2 className="font-display text-lg font-bold text-white">النص الكامل للراوي</h2>
             <div className="space-y-3 text-sm sm:text-base text-[#E2E8F0] leading-loose">
-              {YAMAGUCHI_STORY_SCENES.map((scene) => (
+              {ERIC_HIRSCH_STORY_SCENES.map((scene) => (
                 <p key={scene.id} className="glass-subtle rounded-xl p-3.5">
                   <strong className="text-[#FBBF24] ml-2">[{scene.title}]</strong>
                   {scene.narration}

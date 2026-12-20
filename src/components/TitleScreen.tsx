@@ -14,7 +14,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import s1Thumb from '../assets/images/yamaguchi_s1_solo_1797740880827.jpg';
+import ericCover from '../assets/images/eric_hirsch_story.svg';
 import { pickCoachMessage } from '../game/gamification';
 import { BADGE_DEFS } from '../game/iqProfile';
 import { DIFFICULTY_LABELS, GAME_MODES } from '../game/questions';
@@ -287,8 +287,8 @@ export function TitleScreen({
         >
           <div className="relative sm:w-64 aspect-video sm:aspect-auto shrink-0 overflow-hidden bg-black">
             <img
-              src={s1Thumb}
-              alt="قصة تسوتومو ياماغوتشي"
+              src={ericCover}
+              alt="قصة إريك هيرش"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
             />
             <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
@@ -300,13 +300,13 @@ export function TitleScreen({
           <div className="p-4 sm:p-5 flex-1 flex flex-col justify-center gap-1.5">
             <div className="text-[11px] font-bold text-[#FBBF24] inline-flex items-center gap-1.5">
               <Film className="w-3.5 h-3.5" />
-              <span>قصة أنيميشن جديدة · فيديو 2:05 بصوت عربي وMP4</span>
+              <span>قصة أنيميشن وثائقية · 4 دقائق · نص عربي احترافي</span>
             </div>
             <h3 className="font-display text-lg sm:text-xl font-bold text-white">
-              الرجل الذي نجا من قنبلتين ذريتين — تسوتومو ياماغوتشي
+              الركض نحو خط الرجال — نجاة إريك هيرش
             </h3>
             <p className="text-xs text-[#CBD5E1] leading-relaxed">
-              شاهد القصة كاملة بـ 6 مشاهد أنيميشن، راوٍ عربي وثائقي، ترجمة متزامنة، وإمكانية تحميل الفيديو مباشرة.
+              رحلة 7 مشاهد توثق لحظة الفارق بين الحياة والموت، من الترحيل إلى الحرية، بنص عربي سينمائي وترجمة متزامنة.
             </p>
           </div>
         </button>
