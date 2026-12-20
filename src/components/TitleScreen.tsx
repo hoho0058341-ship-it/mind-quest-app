@@ -5,15 +5,16 @@ import {
   Brain,
   Calendar,
   Coins,
-  Eye,
+  Film,
   Flame,
   HelpCircle,
+  Play,
   Puzzle,
   ShoppingBag,
-  Sparkles,
   Trophy,
   Users,
 } from 'lucide-react';
+import s1Thumb from '../assets/images/yamaguchi_s1_solo_1797740880827.jpg';
 import { pickCoachMessage } from '../game/gamification';
 import { BADGE_DEFS } from '../game/iqProfile';
 import { DIFFICULTY_LABELS, GAME_MODES } from '../game/questions';
@@ -28,9 +29,6 @@ interface TitleScreenProps {
   stats: PersistedStats;
   suiteStats: SuiteStats;
   libraryTotalCount: number;
-  userName: string;
-  accuracy: number;
-  dailyCountdown: string;
   onSelectMode: (mode: GameModeId) => void;
   onSelectDifficulty: (difficulty: Difficulty) => void;
   onStartIQ: () => void;
@@ -41,8 +39,7 @@ interface TitleScreenProps {
   onOpenFriend: () => void;
   onOpenShop: () => void;
   onOpenInsights: () => void;
-  onOpenPersonality: () => void;
-  onOpenFirasa: () => void;
+  onOpenStory: () => void;
 }
 
 export function TitleScreen({
@@ -51,9 +48,6 @@ export function TitleScreen({
   stats,
   suiteStats,
   libraryTotalCount,
-  userName,
-  accuracy,
-  dailyCountdown,
   onSelectMode,
   onSelectDifficulty,
   onStartIQ,
@@ -64,16 +58,13 @@ export function TitleScreen({
   onOpenFriend,
   onOpenShop,
   onOpenInsights,
-  onOpenPersonality,
-  onOpenFirasa,
+  onOpenStory,
 }: TitleScreenProps) {
   const level = computePlayerLevel(suiteStats.totalXP);
   const dailyDone = suiteStats.dailyCompletedDates.includes(getTodayDateKey());
-  const latestBadges = suiteStats.unlockedAchievements
-    .slice(-3)
-    .reverse()
-    .map((id) => BADGE_DEFS.find((badge) => badge.id === id))
-    .filter((badge): badge is (typeof BADGE_DEFS)[number] => Boolean(badge));
+  const latestBadges = BADGE_DEFS.filter((b) =>
+    suiteStats.unlockedAchievements.includes(b.id),
+  ).slice(-3);
 
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden pb-28 flex flex-col">
@@ -125,9 +116,6 @@ export function TitleScreen({
                   ميزان العقل
                 </h1>
               </div>
-              <p className="text-sm font-semibold text-[#C4B5FD]">
-                أهلاً {userName.trim() || 'بك'}، هل أنت مستعد لتحدٍ جديد؟
-              </p>
               <p className="text-sm sm:text-base text-[#CBD5E1] leading-relaxed">
                 مكتبة تضم <strong className="text-white tabular-nums">{libraryTotalCount}</strong> سؤالاً ولغزاً قابلة للتوسع، مساعد صوتي سعودي، تحديات يومية، ومنافسة صديق على نفس الجهاز.
               </p>
@@ -150,7 +138,6 @@ export function TitleScreen({
                 >
                   <Calendar className="w-4 h-4 text-[#FBBF24]" />
                   <span>{dailyDone ? 'تحدي اليوم (مكتمل ✓)' : 'تحدي اليوم'}</span>
-                  <span className="text-[11px] tabular-nums" dir="ltr">{dailyCountdown}</span>
                 </button>
               </div>
             </div>
@@ -222,7 +209,7 @@ export function TitleScreen({
                 عرض التفاصيل
               </button>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
               <div className="glass-subtle rounded-xl p-3">
                 <div className="text-[11px] text-[#94A3B8]">أعلى مؤشر</div>
                 <div className="font-display text-2xl font-bold text-[#C4B5FD] tabular-nums">{stats.bestIQ || 0}</div>
@@ -238,10 +225,6 @@ export function TitleScreen({
               <div className="glass-subtle rounded-xl p-3">
                 <div className="text-[11px] text-[#94A3B8]">العملات</div>
                 <div className="font-display text-2xl font-bold text-[#FBBF24] tabular-nums">{suiteStats.coins}</div>
-              </div>
-              <div className="glass-subtle rounded-xl p-3">
-                <div className="text-[11px] text-[#34D399]">دقة الإجابة</div>
-                <div className="font-display text-2xl font-bold text-[#6EE7B7] tabular-nums">{accuracy}%</div>
               </div>
             </div>
             <div>
@@ -295,46 +278,41 @@ export function TitleScreen({
           </div>
         </div>
 
+        {/* Featured Animated Documentary Story Banner */}
+        <button
+          type="button"
+          data-open-story="true"
+          onClick={onOpenStory}
+          className="w-full glass-panel rounded-2xl overflow-hidden border border-[#FBBF24]/30 hover:border-[#FBBF24]/60 transition-all text-right flex flex-col sm:flex-row items-stretch cursor-pointer group"
+        >
+          <div className="relative sm:w-64 aspect-video sm:aspect-auto shrink-0 overflow-hidden bg-black">
+            <img
+              src={s1Thumb}
+              alt="قصة تسوتومو ياماغوتشي"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+            <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
+              <span className="w-12 h-12 rounded-full bg-gradient-to-l from-[#7C3AED] to-[#2563EB] text-white flex items-center justify-center shadow-lg">
+                <Play className="w-5 h-5 fill-current mr-0.5" />
+              </span>
+            </div>
+          </div>
+          <div className="p-4 sm:p-5 flex-1 flex flex-col justify-center gap-1.5">
+            <div className="text-[11px] font-bold text-[#FBBF24] inline-flex items-center gap-1.5">
+              <Film className="w-3.5 h-3.5" />
+              <span>قصة أنيميشن جديدة · فيديو 2:05 بصوت عربي وMP4</span>
+            </div>
+            <h3 className="font-display text-lg sm:text-xl font-bold text-white">
+              الرجل الذي نجا من قنبلتين ذريتين — تسوتومو ياماغوتشي
+            </h3>
+            <p className="text-xs text-[#CBD5E1] leading-relaxed">
+              شاهد القصة كاملة بـ 6 مشاهد أنيميشن، راوٍ عربي وثائقي، ترجمة متزامنة، وإمكانية تحميل الفيديو مباشرة.
+            </p>
+          </div>
+        </button>
+
         {/* Play & Explore Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <button
-            type="button"
-            onClick={onOpenPersonality}
-            className="glass-panel rounded-2xl p-5 text-right hover:border-[#8B5CF6]/50 transition-all flex flex-col gap-3 cursor-pointer"
-          >
-            <div className="flex items-center justify-between">
-              <div className="w-11 h-11 rounded-xl bg-[#7C3AED]/20 border border-[#8B5CF6]/35 text-[#C4B5FD] flex items-center justify-center">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <span className="text-[11px] text-[#A78BFA]">4 اختبارات</span>
-            </div>
-            <div>
-              <h3 className="font-display text-lg font-bold text-white">اكتشف شخصيتك</h3>
-              <p className="mt-1 text-xs text-[#CBD5E1] leading-relaxed">
-                استكشف تفضيلاتك في الشخصية ولغات الحب والتفكير والهدوء.
-              </p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenFirasa}
-            className="glass-panel rounded-2xl p-5 text-right hover:border-[#60A5FA]/50 transition-all flex flex-col gap-3 cursor-pointer"
-          >
-            <div className="flex items-center justify-between">
-              <div className="w-11 h-11 rounded-xl bg-[#2563EB]/20 border border-[#3B82F6]/35 text-[#93C5FD] flex items-center justify-center">
-                <Eye className="w-5 h-5" />
-              </div>
-              <span className="text-[11px] text-[#93C5FD]">30 سؤالاً</span>
-            </div>
-            <div>
-              <h3 className="font-display text-lg font-bold text-white">فراسة</h3>
-              <p className="mt-1 text-xs text-[#CBD5E1] leading-relaxed">
-                تدريب ترفيهي على قراءة المواقف والحدس وملاحظة التفاصيل.
-              </p>
-            </div>
-          </button>
-
           <button
             type="button"
             data-open-library="true"
@@ -350,7 +328,7 @@ export function TitleScreen({
             <div>
               <h3 className="font-display text-lg font-bold text-white">المكتبة الشاملة والتاريخ</h3>
               <p className="mt-1 text-xs text-[#CBD5E1] leading-relaxed">
-                9 تصنيفات منها 72 سؤالاً تاريخياً، بحث، فلاتر، جلب دفعات، وإضافة أسئلتك الخاصة.
+                9 تصنيفات منها 42 سؤالاً تاريخياً، بحث، فلاتر، جلب دفعات، وإضافة أسئلتك الخاصة.
               </p>
             </div>
           </button>
@@ -385,7 +363,7 @@ export function TitleScreen({
               <div className="w-11 h-11 rounded-xl bg-[#059669]/20 border border-[#34D399]/35 text-[#6EE7B7] flex items-center justify-center">
                 <HelpCircle className="w-5 h-5" />
               </div>
-              <span className="text-[11px] text-[#6EE7B7] tabular-nums">65 لغزاً · 5 فئات</span>
+              <span className="text-[11px] text-[#6EE7B7] tabular-nums">50 لغزاً · 5 فئات</span>
             </div>
             <div>
               <h3 className="font-display text-lg font-bold text-white">لعبة من أنا؟</h3>
